@@ -57,6 +57,16 @@ Browsers only see a controller after you press one of its buttons with the page 
 
 One map, all in one file. The city stands in the middle of the Valley, gray and fenced off, until you've finished 5 errands. Drive up to the fence and a card shows how many are left. On the fifth errand the fence comes down, the colour comes back, and traffic, people and police move in. Your progress is saved in the browser.
 
+## The marina and boat yard
+
+On the lake shore, down a switchback road across from the Old Mill. It's gray and gated until you've finished 5 beach errands.
+
+- Narrow waterfront roads, a plank quay and finger docks you can drive on, and a boat ramp into the lake
+- Boat storage racks, a boat hoist, a chandlery and a small service station, with sailboats, tugs and a steamer moored alongside
+- Trailer jobs: hitch up a boat trailer and reverse it into the marked bay. The straighter you park, the better the pay
+- Boats to sail: touch a moored boat with your truck to take the helm and roam the lake, and press R (D-pad down) to get back in the truck. Motor boats, sailboats, tugs and the steamer all handle differently, and leave a foam trail that spreads and fades
+- Marina runs: fishing rods, tackle boxes, bait, outboard motors, propellers, rope and anchors
+
 ## Features
 
 - Three vehicles: Bruno (blue dropside truck, the default), Bianca (camper pickup) and Pippo (cream 504-style pickup)
