@@ -67,6 +67,23 @@ On the lake shore, down a switchback road across from the Old Mill. It's gray an
 - Boats to sail: touch a moored boat with your truck to take the helm and roam the lake, and press R (D-pad down) to get back in the truck. Motor boats, sailboats, tugs and the steamer all handle differently, and leave a foam trail that spreads and fades
 - Marina runs: fishing rods, tackle boxes, bait, outboard motors, propellers, rope and anchors
 
+## The Farm Machinery Depot
+
+A big red barn you can drive into, with a silo, a machinery yard and a corn patch, across the road from Lakeside Cottage. It's gray and gated until you've finished 5 farm errands (anything to or from the Old Mill, Hilltop Farm, Vineyard or Orange Grove).
+
+- Touch the blue tractor with your truck to drive it. R (D-pad down) puts you back in the truck, and your errand picks up where you left it
+- Slower and heavier than the truck, but it keeps its grip and speed on grass, sand and hills
+- Towing jobs: hitch a hay wagon, water tank, plough or disc harrow and take it across the valley, by road or straight over the fields
+
+## The railway
+
+A single-track line runs all the way round the valley, over three stone viaducts. Its workshop yard, with a level crossing, engine shed and signal box, is near the Vineyard. The yard is gray and gated until you've finished 5 hill errands (anything to or from the Little Chapel, Shepherd's Hut, Hilltop Lookout, Woodcutter's Camp or Lakeside Cottage).
+
+- Touch the yellow rail truck with your truck to drive it. R (D-pad down) puts you back
+- Line up on the track and it drops onto the rails: fast, self-steering, and the only way over the viaducts. Slow down and hold left or right to come off
+- Railway jobs: take sleepers, signal lamps and spare parts to five halts round the line
+- Narrow service roads run beside the track on both sides of the yard
+
 ## Features
 
 - Three vehicles: Bruno (blue dropside truck, the default), Bianca (camper pickup) and Pippo (cream 504-style pickup)
