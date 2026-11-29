@@ -84,6 +84,14 @@ A single-track line runs all the way round the valley, over three stone viaducts
 - Railway jobs: take sleepers, signal lamps and spare parts to five halts round the line
 - Narrow service roads run beside the track on both sides of the yard
 
+## The Postal Center
+
+A sorting warehouse with loading docks and mail cages, on the main avenue past City Hall. It opens after 5 city errands.
+
+- Touch the little red post truck in the yellow bay, facing the docks, to drive it. **R** (D-pad down) puts you back in the truck
+- It is small and quick: it accelerates, brakes and turns harder than your truck on city streets
+- Mail rounds: load at the docks, then ease through four drops around town. Finish before the clock runs out for a bonus
+
 ## Features
 
 - Three vehicles: Bruno (blue dropside truck, the default), Bianca (camper pickup) and Pippo (cream 504-style pickup)

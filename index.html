@@ -223,6 +223,7 @@
     <p><i class="ph-fill ph-sailboat"></i> At the marina, touch a boat with your truck to take the helm and roam the lake. Same driving keys; <kbd>R</kbd> (D-pad down) puts you back in the truck.</p>
     <p><i class="ph-fill ph-tractor"></i> At the Machinery Depot, touch the tractor with your truck to drive it. It's slow and heavy, but it shrugs off grass, sand and hills, and tows farm machines. <kbd>R</kbd> (D-pad down) puts you back in the truck.</p>
     <p><i class="ph-fill ph-train-regional"></i> At the Railway Workshop, touch the yellow rail truck with your truck to drive it. Line up on the track and it drops onto the rails: fast, self-steering, and the only way over the viaducts. Slow down and hold left or right to come off.</p>
+    <p><i class="ph-fill ph-mailbox"></i> At the Postal Center in the city, touch the little red post truck in the yellow bay, facing the docks, to drive it: small, quick and sharp on its wheels. Load at the docks, then ease through four drops before the clock runs out.</p>
     <p class="townOnly"><i class="ph-fill ph-siren"></i> Everyone else just out for a walk gets scooped into the back if you drive into them, and each one is a wanted star (up to five). Police cars that touch you rescue a rider. Drive into the lake with riders aboard and the police give up, your riders swim for the shore, and your boost fills right up (no riders? dive fully under to lose them).</p>
     <p><i class="ph-fill ph-game-controller"></i> Controller: <kbd>Left stick</kbd> steer · <kbd>RT</kbd>/<kbd>A</kbd> gas · <kbd>LT</kbd>/<kbd>B</kbd> brake · <kbd>X</kbd> handbrake · <kbd>RB</kbd> boost · <kbd>Y</kbd> horn · <kbd>D-pad <i class="ph-fill ph-arrow-up"></i></kbd> camera · <kbd>D-pad <i class="ph-fill ph-arrow-down"></i></kbd> back to road · <kbd>Select</kbd> time of day · <kbd>Start</kbd> pause</p>
     <div class="boostInfo">
@@ -261,6 +262,9 @@ const HILL_NEED=5;   // the railway yard opens after 5 hill errands: anything to
 const HILL_STOPS=['Little Chapel',"Shepherd's Hut",'Hilltop Lookout',"Woodcutter's Camp",'Lakeside Cottage'];
 let hillDone=0;try{hillDone=+localStorage.getItem('sunfield-hill-errands')||0;}catch(e){}
 let railLocked=hillDone<HILL_NEED;
+const POST_NEED=5;   // the Postal Center opens after 5 city errands: anything to or from a stop downtown
+let postDone=0;try{postDone=+localStorage.getItem('sunfield-post-errands')||0;}catch(e){}
+let postLocked=postDone<POST_NEED;
 const paving=[];let paintPaving=()=>{};   // the ground under it: gray now, and how to give it its colour back
 const cityParts=[];   // everything that belongs to the city: drawn in gray while it's locked
 
@@ -655,7 +659,11 @@ function railTerrain(x,z,h,rd){const r=Math.hypot(x,z);if(r<RL.JU-10)return h;
   for(const[name,deg]of[['City Halt',4],['Mill Halt',58],['Farm Halt',118],['Chapel Halt',172],['Lookout Halt',204]]){let k=Math.round(deg/360*RL.N);for(let n=0;n<60;n++){const ok=[-8,-4,0,4,8].every(j=>!RL.via[(k+j+RL.N)%RL.N]);if(ok)break;k++;}k%=RL.N;
     const[tx,tz]=railTan(k),x=RL.x[k],z=RL.z[k],r=RL.r[k];locs.push({name,kind:'halt',bay:true,rail:k,offroad:true,i:0,f:0,x,z,h:RL.h[k],sx:x/r,sz:z/r,tx,tz,bx:x,bz:z});}
 }
-const closedLoc=l=>l.bay||(cityLocked&&l.town)||(marinaLocked&&l.marina)||(depotLocked&&l.kind==='depot')||(railLocked&&l.kind==='rail');
+// ---------- the Postal Center's block: E/W = gateways, VX/VZ = where the van waits ----------
+const PC={X0:CITY.AV[0]+CITY.RW+CITY.SW,X1:CITY.AV[1]-CITY.RW-CITY.SW,Z0:CITY.ST[3]+CITY.RW+CITY.SW,Z1:CITY.ST[4]-CITY.RW-CITY.SW,E0:60.6,E1:69.4,W0:66.8,W1:73.4,VX:212.45,VZ:62,Y:CITY.Y+.12};
+const inPost=(x,z,m=0)=>x>PC.X0-m&&x<PC.X1+m&&z>PC.Z0-m&&z<PC.Z1+m;
+locs.push({name:'Postal Center',kind:'mail',city:true,town:true,offroad:true,i:roadIdxNear(CITY.AV[1]-CITY.LANE,65),f:0,x:217,z:67.5,h:CITY.Y,sx:0,sz:1,tx:1,tz:0,bx:217,bz:67.5});
+const closedLoc=l=>(postLocked&&l.kind==='mail')||l.bay||(cityLocked&&l.town)||(marinaLocked&&l.marina)||(depotLocked&&l.kind==='depot')||(railLocked&&l.kind==='rail');
 
 for(let j=0;j<NV;j++)for(let i=0;i<NV;i++){
   const x=-S/2+i*STEP,z=-S/2+j*STEP;
@@ -1349,6 +1357,11 @@ const crng=mulberry(31337),CR=(a,b)=>a+(b-a)*crng(),cpick=a=>a[Math.floor(crng()
       mesh(B(.36,.06,.1),toon('#2b2420'),0,1.15,.32,mb);mesh(B(.22,.2,.22),toon('#3a3d42'),0,.1,0,mb);
       mb.position.set(px1-2,Y,z1+1.2);scene.add(mb);addObs(px1-2,z1+1.2,.45);
       fill(x0,px0-.3,z0,z1);fill(px1+.3,x1,z0,z1);fill(px0,px1,z0,z1-pd-.3);
+      continue;}
+    if(ci===1&&ri===4){   // the Postal Center's lot: the houses drawn for it are taken away again, so the rest of town stays put
+      const n=scene.children.length,cb=cityBoxes.length,had=new Map([...buckets].map(([m,l])=>[m,l.length]));fill(x0,x1,z0,z1,outer);
+      for(const[m,l] of[...buckets]){if(had.has(m))l.length=had.get(m);else buckets.delete(m);}cityBoxes.length=cb;for(const o of scene.children.slice(n))scene.remove(o);
+      for(const a of obsGrid.values())for(let k=a.length-1;k>=0;k--)if(inPost(a[k].x,a[k].z,.6)&&(a[k].tree||a[k].r>.5))a.splice(k,1);
       continue;}
     fill(x0,x1,z0,z1,outer);
   }
@@ -2485,9 +2498,9 @@ function leaveTractor(){if(!trac.on)return;const s=trac.saved;if(trailer.on||(jo
   job=s.job;if(job)refreshJob();else newJob();}
 function updateTractor(){
   if(trac.on){alt.x=car.x;alt.y=car.y;alt.z=car.z;alt.h=car.h;return;}
-  for(const v of[trac,rv]){
+  for(const v of[trac,rv,pv]){
     if(v.cool){if(!tracTouch(v))v.cool=false;}
-    else if(running&&!(v===rv?railLocked:depotLocked)&&!sail.b&&!trailer.on&&tracTouch(v)){boardTractor(v);return;}
+    else if(running&&!(v===pv?postLocked||cityLocked:v===rv?railLocked:depotLocked)&&!sail.b&&!trailer.on&&tracTouch(v)){boardTractor(v);return;}
     if(v.moved&&Math.hypot(car.x-v.x,car.z-v.z)>130){Object.assign(v,{x:v.x0,z:v.z0,h:v.h0,y:v.y0,moved:false,cool:true});v.g.position.set(v.x,v.y,v.z);v.g.rotation.y=v.h;v.body.rotation.set(0,0,0);v.body.position.y=0;}}   // out of sight: back home
 }
 // towing: bring a machine from one place to another
@@ -2629,6 +2642,124 @@ rv.newJob=first=>{const home=locs.findIndex(l=>l.kind==='rail'),st=locs.map((l,i
 function checkRail(){const L=locs[job.phase==='pickup'?job.from:job.to],d=Math.hypot(car.x-L.x,car.z-L.z),sp=Math.hypot(car.vx,car.vz);if(d>7||sp>4.5)return;
   if(job.phase==='pickup'){rv.load.visible=true;poof(car.x,car.y+1,car.z);pickupSnd('yay');job.phase='deliver';job.t=0;refreshJob();}
   else{const F=locs[job.from],dist=Math.hypot(L.x-F.x,L.z-F.z),par=25+dist/8,pay=Math.round(50+dist*.25+40*clamp(1-Math.max(0,job.t-par)/par,0,1));rv.load.visible=false;poof(car.x,car.y+1,car.z);finishErrand(pay,`${job.cargo.name} delivered by rail.`);}}
+// ---------- the Postal Center: sorting warehouse, loading docks and mail cages on a city block, and a small post van to drive ----------
+const postParts=[];
+const postTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const go=()=>{draw(c.getContext('2d'),w,h);t.needsUpdate=true;};go();document.fonts.ready.then(go);return t;};
+const postLogo=(x,w,h,bg,fg)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle='#f5c64a';const cx=h*.62,cy=h*.62,r=h*.2;x.beginPath();x.arc(cx,cy,r,Math.PI,0);x.fill();x.lineWidth=h*.05;x.strokeStyle='#f5c64a';for(let k=0;k<5;k++){const a=Math.PI*(1+(k+.5)/5);x.beginPath();x.moveTo(cx+Math.cos(a)*r*1.35,cy+Math.sin(a)*r*1.35);x.lineTo(cx+Math.cos(a)*r*1.9,cy+Math.sin(a)*r*1.9);x.stroke();}
+  x.fillStyle=fg;x.fillRect(cx-r*1.4,cy+h*.05,r*2.8,h*.07);x.textAlign='left';x.textBaseline='middle';x.font=`700 ${h*.42}px Fredoka, system-ui, sans-serif`;x.fillText('Sunfield Post',h*1.2,h*.52,w-h*1.4);};
+// the post truck: a little red cab-over with a ribbed panel box on the back
+const vanKit=(()=>{const c=toon('#d8201c',{emissive:'#4a0605'}),d=toon('#a51614'),cream=toon('#f4f0e6'),dark=toon('#26292d'),gl=toon('#8fb4c0'),lamp=toon('#f6ecc0'),red=toon('#8c1512'),amb=toon('#f0a030'),under=toon('#3b3f44'),plate=toon('#e3c23c');dGlow.push(c);
+  const mark=new THREE.MeshToonMaterial({gradientMap:grad,map:postTex(256,128,(x,w,h)=>{x.fillStyle='#d8201c';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='700 84px "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif';x.fillText('郵〒便',w/2,h/2+4,w-10);}),emissive:'#4a0605'});dGlow.push(mark);
+  const G=new THREE.Group(),add=(q,m,x,y,z)=>mesh(q,m,x,y,z,G),ex=(pts,w,m)=>{const s=new THREE.Shape();pts.forEach(([z,h],k)=>k?s.lineTo(z,h):s.moveTo(z,h));s.closePath();const q=new THREE.ExtrudeGeometry(s,{depth:w-.12,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:2});q.translate(0,0,-(w-.12)/2);q.rotateY(-Math.PI/2);return add(q,m,0,0,0);};
+  ex([[.34,.36],[1.78,.36],[1.84,.62],[1.8,.95],[1.7,1.08],[1.16,1.72],[1.02,1.8],[.34,1.8]],1.5,c);   // cab
+  ex([[-1.86,.68],[.24,.68],[.24,1.98],[-1.86,1.98]],1.56,c);                                          // box
+  add(B(.62,.2,3.3),under,0,.46,-.1);for(const s of[-1,1])add(B(.12,.16,2.1),under,s*.42,.58,-.8);add(B(.5,.3,.5),under,-.45,.44,-.2);
+  add(B(1.3,.14,.5),c,0,1.9,.62).rotation.x=.12;                                                       // wind deflector
+  const ws=add(B(1.34,.8,.05),gl,0,1.44,1.5);ws.rotation.x=-.7;for(const o of[-.3,.2]){const w=add(B(.5,.03,.03),dark,o,1.14,1.77);w.rotation.x=-.7;}
+  for(const s of[-1,1]){add(B(.04,.48,.7),gl,s*.752,1.42,.84);add(B(.05,.56,.04),dark,s*.752,1.42,1.2);add(B(.05,.04,.74),dark,s*.752,1.16,.84);add(B(.05,.04,.74),dark,s*.752,1.68,.84);add(B(.03,1.2,.025),d,s*.752,1.05,.46);add(B(.03,.6,.025),d,s*.752,.86,1.3);add(B(.05,.05,.15),dark,s*.77,1.06,.6);add(B(.14,.24,.1),cream,s*.9,1.4,1.2);
+    add(B(.02,.06,.4),cream,s*.755,.86,.84);
+    // pressed panels on the box, two doors and a rail
+    for(const[z0,z1]of[[-1.78,-.86],[-.8,.16]])for(const[y0,y1]of[[.78,1.16],[1.24,1.86]]){const w=z1-z0,h=y1-y0;for(const y of[y0,y1])add(B(.03,.035,w),d,s*.785,y,(z0+z1)/2);for(const z of[z0,z1])add(B(.03,h,.035),d,s*.785,(y0+y1)/2,z);}
+    add(B(.04,.05,1.0),dark,s*.785,1.2,-1.32);add(B(.05,.16,.06),dark,s*.785,1.2,.05);
+    const p=add(new THREE.PlaneGeometry(.84,.42),mark,s*.796,1.56,-.32);p.rotation.y=s*Math.PI/2;
+    add(B(.12,.12,.3),plate,s*.752,1.6,.14).scale.set(.3,1.6,.35);
+    add(B(.26,.3,.06),lamp,s*.58,.82,1.87);add(B(.08,.24,.05),amb,s*.745,.82,1.85);add(B(.2,.14,.05),red,s*.6,.56,-1.9);add(B(.06,.14,.05),amb,s*.73,.56,-1.9);add(B(.5,.24,.04),dark,s*.6,.44,-1.5);
+    for(const z of[1.12])add(new THREE.CylinderGeometry(.4,.4,.06,16).rotateZ(Math.PI/2),dark,s*.745,.36,z);}
+  for(const y of[.74,.82,.9])add(B(.72,.04,.04),d,0,y,1.89);add(B(1.5,.26,.1),c,0,.48,1.87);add(B(.8,.1,.04),dark,0,.46,1.93);add(B(.34,.16,.03),plate,.0,.5,1.96);
+  add(B(.16,.3,.02),cream,.42,1.0,1.83).rotation.x=-.5;
+  add(B(.03,1.16,.03),d,0,1.32,-1.92);for(const s of[-1,1]){for(const y of[.78,1.88])add(B(.66,.035,.03),d,s*.38,y,-1.92);for(const x of[.06,.7])add(B(.035,1.1,.03),d,s*x,1.33,-1.92);}add(B(.06,.3,.04),dark,.09,1.2,-1.94);
+  { const p=add(new THREE.PlaneGeometry(.6,.3),mark,-.38,1.56,-1.935);p.rotation.y=Math.PI; }add(B(1.5,.1,.08),under,0,.5,-1.86);add(B(.34,.16,.03),plate,0,.5,-1.91);add(B(1.5,.04,2.0),d,0,2.04,-.81);
+  bakeGroup(G);G.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+  const ty=toon('#1f2124');return{G,ty,grey:toon('#b81a17')};})();
+const pv=(()=>{const g=new THREE.Group(),body=new THREE.Group(),model=new THREE.Group();g.add(body);body.add(model);scene.add(g);model.add(vanKit.G.clone());
+  const wheels=[],front=[],mk=(par,x,y,z)=>{const W=new THREE.Group(),t=new THREE.Group(),h=new THREE.Group();W.position.set(x,y,z);mesh(new THREE.CylinderGeometry(.31,.31,.22,18).rotateZ(Math.PI/2),vanKit.ty,0,0,0,t);mesh(new THREE.CylinderGeometry(.18,.18,.24,12).rotateZ(Math.PI/2),vanKit.grey,0,0,0,h);mesh(B(.26,.07,.3),vanKit.ty,0,0,0,h);W.add(t,h);W.userData.r=.31;par.add(W);wheels.push(W);};
+  for(const s of[-1,1]){mk(model,s*.74,.31,-1.12);const p=new THREE.Group();p.position.set(s*.74,.31,1.12);model.add(p);mk(p,0,0,0);front.push(p);}
+  const V={id:'postvan',name:'Post truck',model,wheels,front,flames:[],ex:[.4,.35,-1.9],frontZ:1.12,rearZ:1.12,rearX:.74,wb:2.24,cols:[1.1,0,-1.1],lamps:[[.58,.82,1.92],[-.58,.82,1.92]],trk:[[.74,1.12],[-.74,1.12],[.74,-1.12],[-.74,-1.12]],cam:[6.1,3.5,.9],hood:-1.95,maxRoad:24.5,maxOff:9.5,accel:14.5,turn:2.35,nimble:true};
+  return{g,body,V,x:PC.VX,z:PC.VZ,h:0,y:PC.Y,y0:PC.Y,x0:PC.VX,z0:PC.VZ,h0:0,hl:1.95,hw:.85,cool:false,moved:false,name:'Post truck',icon:'ph-fill ph-mailbox'};})();
+pv.g.position.set(pv.x,pv.y,pv.z);pv.g.rotation.y=pv.h;postParts.push(pv.g);
+{ const G=new THREE.Group(),Y=PC.Y,add=(q,m,x,y,z,p=G)=>mesh(q,m,x,y,z,p),box=(x0,x1,z0,z1)=>cityBoxes.push({x0,x1,z0,z1});G.position.y=Y;
+  const E=(c,e)=>{const m=toon(c,{emissive:e});dGlow.push(m);return m;},brick=E('#e9e4da','#3c3a36'),line=toon('#c9c3b6'),clad=E('#8a5a44','#2c1a12'),rib=toon('#70462f'),roof=toon('#c9ccca'),trim=toon('#f2efe6'),dark=toon('#2d3034'),door=E('#c4c9cc','#2c2e30'),groove=toon('#9aa0a4'),asph=toon('#5a5b63'),white=toon('#efece2'),yel=toon('#f0b93a'),conc=toon('#b4b2aa'),steel=toon('#a3a9ad'),blue=toon('#3f6f96'),card=toon('#b98850'),card2=toon('#d3a76c'),sack=toon('#cbbf9d'),sack2=toon('#7f8f9c'),inW=toon('#d9d2c0',{emissive:'#6b6248'}),belt=toon('#3a3d42'),green=toon('#4d7a4a'),
+    glass=new THREE.MeshToonMaterial({color:'#7d9fae',emissive:'#ffdf9c',emissiveIntensity:0,gradientMap:grad}),lampM=new THREE.MeshToonMaterial({color:'#f4ecd0',emissive:'#ffdf9c',emissiveIntensity:0,gradientMap:grad});cityGlow.push([glass,.9],[lampM,1.8]);
+  const{X0,X1,Z0,Z1}=PC,hx0=204,hx1=227.5,ox1=238.5,wz=77,bz=90.5,H=6.4,DK=.95;
+  // ground, gate aprons and markings
+  const flat=(a,b,c,d,m,y=.1)=>add(B(b-a,.04,d-c),m,(a+b)/2,y,(c+d)/2);
+  flat(X0,X1,Z0,Z1,asph);flat(X1,X1+3,PC.E0,PC.E1,asph,.12);flat(X0-3,X0,PC.W0,PC.W1,asph,.12);
+  for(let x=229;x<239.9;x+=2.7)flat(x-.06,x+.06,70.6,75.6,white,.14);for(const x of[211.1,213.8])flat(x-.06,x+.06,60,64.4,yel,.14);for(let x=203;x<216;x+=2.7)flat(x-.06,x+.06,60,64.4,white,.14);
+  for(const x of[207.2,212.4,217.6,222.8])for(const s of[-1,1])flat(x+s*1.6-.06,x+s*1.6+.06,70,74.4,yel,.14);
+  for(let x=204;x<226;x+=4)flat(x,x+1.6,67.42,67.58,white,.14);
+  // sorting hall: front wall with four dock doors, two of them up so you can see the belts inside
+  const doors=[207.2,212.4,217.6,222.8],DW=1.55,DT=4.3,open=[1,2];
+  const wall=(a,b,y0,y1,z,m)=>add(B(b-a,y1-y0,.3),m,(a+b)/2,(y0+y1)/2,z);
+  let px=hx0;for(const d of[...doors,1e9]){const e=d>1e8?hx1:d-DW;wall(px,e,0,3.2,wz,brick);wall(px,e,3.2,DT,wz,clad);px=d+DW;}
+  wall(hx0,hx1,DT,H,wz,clad);for(const d of doors)wall(d-DW,d+DW,0,DK,wz,brick);
+  const sideW=(x,z0,z1,h=H)=>{add(B(.3,3.2,z1-z0),brick,x,1.6,(z0+z1)/2);add(B(.3,h-3.2,z1-z0),clad,x,3.2+(h-3.2)/2,(z0+z1)/2);};
+  sideW(hx0,wz,bz);wall(hx0,ox1,0,3.2,bz,brick);wall(hx0,ox1,3.2,H,bz,clad);
+  add(B(hx1-hx0-.3,.1,bz-wz),conc,(hx0+hx1)/2,DK,(wz+bz)/2);add(B(hx1-hx0-.4,H-DK,.1),inW,(hx0+hx1)/2,(H+DK)/2,bz-.3);for(const x of[hx0+.25,hx1-.1])add(B(.1,H-DK,bz-wz),inW,x,(H+DK)/2,(wz+bz)/2);
+  // ribs on the cladding, brick courses
+  for(let x=hx0+.4;x<hx1;x+=.62){const d=doors.some(q=>Math.abs(q-x)<DW+.25);add(B(.06,H-(d?DT+.2:3.2),.05),rib,x,(H+(d?DT+.2:3.2))/2,wz-.17);}
+  for(let x=hx0+.4;x<ox1;x+=.62)add(B(.06,H-3.2,.05),rib,x,(H+3.2)/2,bz+.17);for(let z=wz+.4;z<bz;z+=.62)for(const[x,s] of[[hx0,-1],[ox1,1]])add(B(.05,H-3.2,.06),rib,x+s*.17,(H+3.2)/2,z);
+  for(let y=.5;y<3.1;y+=.5){add(B(ox1-hx0,.03,.02),line,(hx0+ox1)/2,y,bz+.16);for(const[x,s] of[[hx0,-1],[ox1,1]])add(B(.02,.03,bz-wz),line,x+s*.16,y,(wz+bz)/2);add(B(ox1-hx1,.03,.02),line,(hx1+ox1)/2,y,wz-.61);}
+  // roof: shallow pitch over everything, white bargeboards
+  { const w=ox1-hx0+1,cx=(hx0+ox1)/2,cz=(wz+bz)/2,half=(bz-wz)/2+.7,rise=1.5,l=Math.hypot(half,rise);for(const s of[-1,1]){const r=add(B(w,.18,l),roof,cx,H+rise/2+.05,cz+s*half/2);r.rotation.x=s*Math.atan2(rise,half);for(let x=hx0;x<ox1;x+=1.5){const q=add(B(.07,.08,l),groove,x,H+rise/2+.17,cz+s*half/2);q.rotation.x=r.rotation.x;}add(B(w+.1,.3,.12),trim,cx,H+.02,cz+s*half);}
+    const t=new THREE.Shape();t.moveTo(-half+.5,0);t.lineTo(half-.5,0);t.lineTo(0,rise-.1);t.closePath();for(const x of[hx0-.15,ox1-.15]){const q=add(new THREE.ExtrudeGeometry(t,{depth:.3,bevelEnabled:false}).rotateY(Math.PI/2),clad,x,H,cz);}
+    for(const x of[209,216,223]){add(B(1.6,.12,2.6),glass,x,H+rise*.62+.15,cz-half*.4).rotation.x=-Math.atan2(rise,half);}for(const x of[213,233]){add(new THREE.CylinderGeometry(.45,.45,.7,10),steel,x,H+rise+.1,cz);add(new THREE.ConeGeometry(.6,.35,10),steel,x,H+rise+.6,cz);} }
+  // docks: raised platform, shelters, shutters, bumpers, numbers, steps
+  add(B(hx1-hx0,DK,2.2),conc,(hx0+hx1)/2,DK/2,wz-1.2);for(let k=0;k<44;k++)add(B(.53,.16,.06),k%2?yel:dark,hx0+.27+k*.534,DK-.1,wz-2.32);
+  const nums=doors.map((_,k)=>new THREE.MeshToonMaterial({gradientMap:grad,map:postTex(64,64,(x,w,h)=>{x.fillStyle='#f0b93a';x.fillRect(0,0,w,h);x.fillStyle='#2b2420';x.font='700 48px Fredoka, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(k+1,w/2,h/2+3);})}));
+  doors.forEach((x,k)=>{for(const s of[-1,1]){add(B(.26,DT-DK+.2,.5),dark,x+s*(DW+.05),(DT+DK)/2,wz-.35);add(B(.22,.5,.16),dark,x+s*1.1,DK-.3,wz-2.38);}add(B(DW*2+.36,.42,.7),dark,x,DT+.15,wz-.4);
+    const n=add(new THREE.PlaneGeometry(.8,.8),nums[k],x,DT+.95,wz-.22);n.rotation.y=Math.PI;add(B(.34,.2,.3),lampM,x+1.1,DT+.8,wz-.3);
+    const up=open.includes(k),h=up?.5:DT-DK;add(B(DW*2,h,.1),door,x,DT-h/2,wz-.02);for(let y=DT-.25;y>DT-h;y-=.3)add(B(DW*2,.03,.03),groove,x,y,wz-.09);});
+  for(let k=0;k<4;k++)add(B(1,DK*(1-k/4),.4),conc,hx1-.9+k*.4*0,DK*(1-k/4)/2,wz-2.5-k*.4);
+  // roll cages of mail
+  const cage=(x,y,z,r,full)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=r;G.add(g);const a=(q,m,X,Yy,Z)=>mesh(q,m,X,Yy,Z,g);a(B(.8,.06,.7),blue,0,.18,0);for(const s of[-1,1])for(const t of[-1,1]){a(B(.05,1.55,.05),steel,s*.39,.95,t*.34);a(B(.1,.14,.06),dark,s*.34,.08,t*.28);}
+    for(let q=0;q<5;q++){for(const s of[-1,1])a(B(.02,.02,.66),steel,s*.39,.42+q*.32,0);a(B(.76,.02,.02),steel,0,.42+q*.32,-.34);}for(const o of[-.2,0,.2]){a(B(.02,1.4,.02),steel,o,.95,-.34);for(const s of[-1,1])a(B(.02,1.4,.02),steel,s*.39,.95,o);}
+    if(full===1){a(B(.34,.3,.5),card,-.19,.37,0);a(B(.32,.42,.46),card2,.19,.42,0);a(B(.5,.3,.4),card,-.05,.8,.02);a(B(.3,.24,.3),card2,.1,1.07,0);}
+    else if(full===2)for(const[X,Yy,Z,m]of[[-.18,.4,.1,sack],[.18,.4,-.08,sack2],[0,.75,0,sack],[.14,1.0,.06,sack]]){const o=a(new THREE.SphereGeometry(.24,8,6),m,X,Yy,Z);o.scale.y=.8;}};
+  [[209.8,wz-1.1,.2,1],[210.6,wz-.9,-.1,2],[214.7,wz-1.1,0,1],[215.6,wz-1,.15,2],[220.1,wz-1,-.2,1],[220.95,wz-1.1,.1,0],[205,wz-1,0,2],[225,wz-1,.1,1]].forEach(([x,z,r,f])=>cage(x,DK,z,r+Math.PI,f));
+  [[222.4,60.4,0,1],[223.4,60.4,.05,2],[224.4,60.5,-.1,0],[225.4,60.4,0,1],[226.4,60.5,.1,2],[223.2,61.6,.3,2],[224.6,61.7,-.2,1],[201.2,75.4,.4,1],[201.4,74.2,.1,2]].forEach(([x,z,r,f])=>cage(x,.1,z,r,f));box(222,226.8,60,62);box(200.8,201.8,73.8,75.8);
+  for(const[x,z,h]of[[219.2,60.6,.9],[219.4,61.4,.6],[218.3,60.5,.6]])add(B(.8,h,.7),h>.8?card:card2,x,.1+h/2,z);box(217.8,219.8,60.2,61.8);
+  // inside: two belts with parcels, pigeonhole racks, cages, strip lights
+  for(const x of[212.4,217.6]){add(B(1.1,.14,9.5),belt,x,DK+.9,wz+6.4);for(const s of[-1,1])add(B(.08,.26,9.5),yel,x+s*.58,DK+.92,wz+6.4);for(let z=wz+2;z<wz+11;z+=2.2)for(const s of[-1,1])add(B(.08,.9,.08),steel,x+s*.5,DK+.45,z);let k=0;for(let z=wz+2.2;z<wz+11;z+=1.15)add(B(.4+.2*(k%2),.3+.12*(k%3),.45),k++%2?card:card2,x+(k%3-1)*.2,DK+1.15,z);}
+  for(const x of[214.2,215.8,219.4,220.6,210.6])cage(x,DK+.05,wz+3+x%2,Math.PI,1+(Math.round(x)%2));
+  add(B(hx1-hx0-2,2.8,.5),steel,(hx0+hx1)/2,DK+1.5,bz-.7);for(let x=hx0+1.6;x<hx1-1;x+=.8)for(let r=0;r<4;r++)add(B(.6,.48,.1),[sack,card2,blue,green,white][(Math.round(x*10)+r*3)%5],x,DK+.5+r*.66,bz-.98);
+  for(const z of[wz+2,wz+6])add(B(18,.1,.3),lampM,(hx0+hx1)/2,H-.4,z);
+  // office end, two storeys, with the sign over the glass entrance
+  add(B(ox1-hx1,3.2,bz-wz+.6),brick,(hx1+ox1)/2,1.6,(wz+bz)/2-.3);add(B(ox1-hx1,H-3.2,bz-wz+.6),clad,(hx1+ox1)/2,3.2+(H-3.2)/2,(wz+bz)/2-.3);
+  for(let x=hx1+.3;x<ox1;x+=.62)add(B(.06,H-3.2,.05),rib,x,(H+3.2)/2,wz-.63);
+  const win=(x,y,z,w,h,ax)=>{add(ax?B(.08,h+.2,w+.2):B(w+.2,h+.2,.08),trim,x,y,z);add(ax?B(.12,h,w):B(w,h,.12),glass,x,y,z);add(ax?B(.14,h,.06):B(.06,h,.14),trim,x,y,z);};
+  for(const x of[229.2,236.8])win(x,4.8,wz-.66,1.3,1.2);win(229.2,1.75,wz-.66,1.3,1.3);win(236.8,1.75,wz-.66,1.3,1.3);
+  for(const z of[79.5,82.5,85.5,88.5]){win(ox1+.18,4.8,z,1.2,1.2,1);win(ox1+.18,1.75,z,1.2,1.2,1);}for(const z of[80,85])win(hx0-.18,4.8,z,1.4,1.1,1);
+  add(B(2.8,2.6,.1),glass,233,1.35,wz-.66);for(const x of[231.6,233,234.4])add(B(.12,2.7,.16),trim,x,1.35,wz-.68);add(B(3.6,.16,1.3),trim,233,2.85,wz-1.1);
+  const sm=new THREE.MeshToonMaterial({gradientMap:grad,emissive:'#ffffff',emissiveIntensity:0,map:postTex(768,160,(x,w,h)=>postLogo(x,w,h,'#c81e1a','#fff6e2'))});sm.emissiveMap=sm.map;cityGlow.push([sm,.75]);
+  add(B(5.2,1.25,.14),trim,233,4.85,wz-.7);const sp=add(new THREE.PlaneGeometry(5,1.04),sm,233,4.85,wz-.79);sp.rotation.y=Math.PI;
+  add(B(.14,1.5,6.4),trim,ox1+.24,6.0-.0,84);const sp2=add(new THREE.PlaneGeometry(6.2,1.29),sm,ox1+.33,6.0,84);sp2.rotation.y=Math.PI/2;
+  // the hall, the docks and the steps are solid
+  box(hx0-.2,ox1+.2,wz-.6,bz+.2);box(hx0,hx1,wz-2.3,wz);
+  // parked vans, a post box, lamps, bins, picnic bench
+  const van=(x,z,r)=>{const g=vanKit.G.clone();g.position.set(x,.1,z);g.rotation.y=r;G.add(g);for(const s of[-1,1])for(const t of[-1,1])mesh(new THREE.CylinderGeometry(.31,.31,.22,14).rotateZ(Math.PI/2),vanKit.ty,s*.74,.31,t*1.12,g);for(const s of[-1,1])for(const t of[-1,1])mesh(new THREE.CylinderGeometry(.18,.18,.24,10).rotateZ(Math.PI/2),vanKit.grey,s*.74,.31,t*1.12,g);box(x-.85,x+.85,z-1.9,z+1.9);};
+  van(230.35,72.9,Math.PI);van(233.05,72.9,Math.PI);van(235.75,72.9,Math.PI);van(238.45,72.9,Math.PI);van(204.35,62.2,0);van(207.05,62.2,0);van(209.75,62.2,0);van(222.8,72.3,Math.PI);
+  const lampP=(x,z,r)=>{add(new THREE.CylinderGeometry(.08,.11,5.6,8),steel,x,2.8,z);const q=add(B(1.3,.08,.1),steel,x+Math.cos(r)*.6,5.55,z+Math.sin(r)*.6);q.rotation.y=-r;add(B(.5,.12,.3),dark,x+Math.cos(r)*1.1,5.5,z+Math.sin(r)*1.1);add(B(.4,.05,.24),lampM,x+Math.cos(r)*1.1,5.42,z+Math.sin(r)*1.1);box(x-.15,x+.15,z-.15,z+.15);};lampP(216,59.9,Math.PI/2);lampP(230,59.9,Math.PI/2);lampP(200.2,76.6,-.8);
+  { const x=230.4,z=wz-1.1;add(new THREE.CylinderGeometry(.3,.3,1.2,14),toon('#c81e1a'),x,.7,z);add(new THREE.SphereGeometry(.3,14,8,0,Math.PI*2,0,Math.PI/2),toon('#c81e1a'),x,1.3,z);add(B(.32,.06,.08),dark,x,1.1,z-.29); }
+  for(const[x,m]of[[239.6,green],[240.5,blue]]){add(B(.7,1.1,.7),m,x,.65,78.4);add(B(.76,.1,.76),dark,x,1.22,78.4);}box(239.2,240.9,78,78.8);
+  // fence round the lot with two gateways
+  const rail=toon('#8f9aa0'),run=(a,b,c,d)=>{const l=Math.hypot(c-a,d-b),n=Math.max(1,Math.round(l/2.4));for(let k=0;k<=n;k++)add(B(.12,1.5,.12),steel,lerp(a,c,k/n),.75,lerp(b,d,k/n));for(const y of[.35,.8,1.25])add(B(a===c?.06:l,.07,a===c?l:.06),rail,(a+c)/2,y,(b+d)/2);box(Math.min(a,c)-.08,Math.max(a,c)+.08,Math.min(b,d)-.08,Math.max(b,d)+.08);};
+  const f=.3;run(X0+f,Z0+f,X1-f,Z0+f);run(X0+f,Z1-f,X1-f,Z1-f);run(X1-f,Z0+f,X1-f,PC.E0);run(X1-f,PC.E1,X1-f,Z1-f);run(X0+f,Z0+f,X0+f,PC.W0);run(X0+f,PC.W1,X0+f,Z1-f);
+  for(const[x,a,b]of[[X1-f,PC.E0,PC.E1],[X0+f,PC.W0,PC.W1]])for(const z of[a,b]){add(B(.5,1.9,.5),brick,x,.95,z);add(B(.62,.14,.62),trim,x,1.95,z);box(x-.25,x+.25,z-.25,z+.25);}
+  // a low hedge behind the building
+  scene.add(G);G.updateMatrixWorld(true);bakeGroup(G);G.traverse(o=>{if(o.isMesh){o.castShadow=o.material!==asph&&o.material!==white&&o.material!==lampM;o.receiveShadow=true;}});
+  postParts.push(G); }
+// mail rounds: load at the docks, then a string of drops round town against the clock. No need to stop: just ease through each ring
+const MAIL_N=4,mailMMSS=t=>{t=Math.max(0,Math.ceil(t));return`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;};
+pv.newJob=()=>{const home=locs.findIndex(l=>l.kind==='mail'),left=locs.map((l,i)=>l.town&&l.kind!=='mail'?i:-1).filter(i=>i>=0),st=[];for(let k=0;k<MAIL_N;k++)st.push(left.splice(Math.floor(Math.random()*left.length),1)[0]);
+  const route=[],D=(a,b)=>Math.abs(locs[a].x-locs[b].x)+Math.abs(locs[a].z-locs[b].z);let at=home,len=0;while(st.length){st.sort((a,b)=>D(at,a)-D(at,b));len+=D(at,st[0]);route.push(at=st.shift());}
+  job={mail:true,from:home,to:route[0],route,k:0,par:Math.round(20+len/9),cargo:{name:'Mail',items:1,color:'#d8201c'},phase:'pickup',t:0,left:0};refreshJob();};
+const mailSub=()=>job.phase==='pickup'?'Pull into the ring by the docks':`${job.par-job.t>0?mailMMSS(job.par-job.t)+' left for the bonus':'Time bonus gone'} · ease through the ring`;
+function checkMail(){const L=locs[job.phase==='pickup'?job.from:job.to],d=Math.hypot(car.x-L.x,car.z-L.z),sp=Math.hypot(car.vx,car.vz),sec=Math.ceil(job.t);
+  if(sec!==job.sec){job.sec=sec;$('jobSub').textContent=mailSub();}
+  if(d>6.5||sp>(job.phase==='pickup'?5:11))return;poof(car.x,car.y+1,car.z);pickupSnd('yay');padRumble(.3,.3,90);
+  if(job.phase==='pickup'){job.phase='deliver';job.t=0;refreshJob();return;}
+  if(++job.k<job.route.length){job.to=job.route[job.k];refreshJob();return;}
+  const ok=job.t<=job.par;finishErrand(70+(ok?30+Math.round(Math.min(40,job.par-job.t)):0),ok?'The whole round, on time!':'Mail round done.');}
 // ---------- weather: clear, fog or rain; Auto changes it every minute or two ----------
 const wr=(a,b)=>a+(b-a)*Math.random(),wmod=(a,m)=>((a%m)+m)%m;   // own randomness so the seeded scenery stays put
 const WX={mode:'auto',cur:'clear',fog:0,rain:0,t:wr(60,120)};try{const m=localStorage.getItem('sunfield-weather');if(['auto','clear','fog','rain'].includes(m))WX.mode=m;}catch(e){}
@@ -3443,6 +3574,7 @@ function newJob(){
 }
 function refreshJob(){
   if(!job)return;const c=job.cargo;
+  if(job.mail){const p=job.phase==='pickup';$('jobLbl').innerHTML='<i class="ph-fill ph-mailbox"></i> Mail round';$('jobTxt').textContent=p?'Load the mail at the Postal Center':`Drop ${job.k+1} of ${job.route.length}: ${locs[job.to].name}`;$('jobSub').textContent=mailSub();$('items').innerHTML='';return;}
   if(job.railJob){const p=job.phase==='pickup';$('jobLbl').innerHTML='<i class="ph-fill ph-train-regional"></i> Railway';$('jobTxt').textContent=p?`Load ${job.cargo.name.toLowerCase()} at ${locs[job.from].name}`:`Take the ${job.cargo.name.toLowerCase()} to ${locs[job.to].name}`;$('jobSub').textContent=p?'Stop in the ring':'Line up on the track and the truck drops onto the rails';$('items').innerHTML='';return;}
   if(job.tow){const p=job.phase==='pickup';$('jobLbl').innerHTML='<i class="ph-fill ph-tractor"></i> Tractor · Towing';$('jobTxt').textContent=p?`Hitch the ${job.cargo.name.toLowerCase()} at ${locs[job.from].name}`:`Tow the ${job.cargo.name.toLowerCase()} to ${locs[job.to].name}`;$('jobSub').textContent=p?'Stop in the ring':'Straight across the fields is fine';$('items').innerHTML='';return;}
   if(job.trailer){const p=job.phase==='pickup';$('jobLbl').innerHTML='<i class="ph-fill ph-anchor"></i> Marina · Trailer';$('jobTxt').textContent=p?'Hitch up a boat trailer at the yard':`Reverse the trailer into ${locs[job.to].name.replace('Trailer ','').toLowerCase()}`;$('jobSub').textContent=p?'Stop in the ring':'Back it into the yellow space and stop. It turns green when you are in';$('items').innerHTML='';return;}
@@ -3490,7 +3622,7 @@ const groundAt2=(x,z)=>{const y=car.y,g=groundAt(x,z);car.y=y;return g;};
 function checkTrailer(){if(job.phase!=='pickup')return;const L=locs[job.from];
   if(Math.hypot(car.x-L.x,car.z-L.z)<6&&Math.hypot(car.vx,car.vz)<4){hitchTrailer();job.phase='deliver';job.t=0;refreshJob();}}
 function finishErrand(pay,note){
-      const capBefore=boostMax();coins+=pay;dels++;lvErrandDone();if(job.beach)beachErrandDone();if([job.from,job.to].some(i=>FARM_STOPS.includes(locs[i].name)))farmErrandDone();if([job.from,job.to].some(i=>HILL_STOPS.includes(locs[i].name)))hillErrandDone();
+      const capBefore=boostMax();coins+=pay;dels++;lvErrandDone();if(job.beach)beachErrandDone();if([job.from,job.to].some(i=>FARM_STOPS.includes(locs[i].name)))farmErrandDone();if([job.from,job.to].some(i=>HILL_STOPS.includes(locs[i].name)))hillErrandDone();if([job.from,job.to].some(i=>locs[i].town))postErrandDone();
       if(dels%ERRANDS_PER_TANK===0&&boostMax()>capBefore){syncSegs();boost=Math.min(boostMax(),boost+1);setTimeout(()=>{popTanks();bunkerSnd('mega');},600);}   // every 3 errands: one more tank
       boost=Math.min(boostMax(),boost+1);$('coins').textContent=coins;$('dels').textContent=dels;
       if(dels===1)setTimeout(()=>{toast('Boost tank upgraded!','It now holds 3 segments. Each errand fills one, and oranges top it up.',3.2);const bb=$('boostBar');bb.classList.add('unlocked');setTimeout(()=>bb.classList.remove('unlocked'),1600);},2700);
@@ -3504,6 +3636,7 @@ function checkJob(dt){
   if(job.trailer){checkTrailer();return;}
   if(job.tow){checkTow();return;}
   if(job.railJob){checkRail();return;}
+  if(job.mail){checkMail();return;}
   const L=locs[job.phase==='pickup'?job.from:job.to];
   const d=Math.hypot(car.x-L.x,car.z-L.z);
   const sp=Math.hypot(car.vx,car.vz);
@@ -3610,7 +3743,7 @@ function updateCar(dt){
   const left=keys['a']||keys['arrowleft'], right=keys['d']||keys['arrowright'], hb=keys[' ']||pad.hb;
   const sx=(Math.abs(stick.x)<.15?0:(stick.x-Math.sign(stick.x)*.15)/.85)+pad.steer;   // small dead zone, analog past it
   const steerIn=clamp((left?1:0)-(right?1:0)-sx,-1,1);
-  car.steer+=(steerIn-car.steer)*Math.min(1,dt*(steerIn?5:8)*(V.heavy?.55:1));
+  car.steer+=(steerIn-car.steer)*Math.min(1,dt*(steerIn?5:8)*(V.heavy?.55:V.nimble?1.5:1));
   let fx=Math.sin(car.h),fz=Math.cos(car.h);
   let fwd=car.vx*fx+car.vz*fz,latx=car.vx-fx*fwd,latz=car.vz-fz*fwd;
   const onRoad=nearestRoad(car.x,car.z)<ROAD_W+.4||onBridge(car.x,car.z)||inCity(car.x,car.z)||marinaRoadD(car.x,car.z)<3.6||railRoadD(car.x,car.z)<2.2||(V.rail&&rv.rail),onSand=!onRoad&&sandAt(car.x,car.z)>.5;
@@ -3625,7 +3758,7 @@ function updateCar(dt){
   if(grounded&&running){
     if(up){throttle=gasAmt;if(fwd<-.3)fwd+=20*dt;else if(fwd<maxF*(.35+.65*gasAmt))fwd+=(railed?10:V.accel)*gasAmt*(1-.55*fwd/maxF)*dt;}
     if(car.boosting){throttle=1;if(fwd<maxF)fwd+=(V.heavy?8:19)*dt;}
-    if(down){if(fwd>.3)fwd-=20*dt;else if(fwd>(railed?-10:trailer.on?-3:-6))fwd-=(trailer.on?4:7)*dt;}
+    if(down){if(fwd>.3)fwd-=(V.nimble?30:20)*dt;else if(fwd>(railed?-10:trailer.on?-3:V.nimble?-9:-6))fwd-=(trailer.on?4:V.nimble?12:7)*dt;}
     if(!up&&!down)fwd-=fwd*(onRoad?.3:.85)*dt;
     if(fwd>maxF)fwd+=(maxF-fwd)*1.6*dt;
     if(hb)fwd-=fwd*1.5*dt;
@@ -3635,7 +3768,7 @@ function updateCar(dt){
     const sp=Math.abs(fwd);
     const turn=car.steer*V.turn*(trailer.on?.72:1)*Math.min(1,sp/4)/(1+sp*.035)*(hb?1.5:1);
     car.h+=turn*Math.sign(fwd||1)*dt;
-    const grip=hb?1.2:(V.heavy?9.5:onRoad?10:onSand?3.6:6.5);const k=Math.exp(-grip*dt);latx*=k;latz*=k;
+    const grip=hb?1.2:(V.heavy?9.5:onRoad?V.nimble?14:10:onSand?3.6:6.5);const k=Math.exp(-grip*dt);latx*=k;latz*=k;
     if(!up&&!down&&Math.abs(fwd)<.15&&Math.hypot(latx,latz)<.15){fwd=0;latx=latz=0;}
   }
   if(car.boosting&&!grounded)fwd+=5*dt;
@@ -4230,10 +4363,10 @@ function unlockCity(){
 }
 let lockHtml='';
 function updateLockCard(){   // close to a locked place: say why it's shut
-  const el=$('cityLock'),live=running&&!paused,nearC=live&&cityLocked&&cityOut(car.x,car.z)<26,[mu,mv]=mL(car.x,car.z),[da,db]=dL(car.x,car.z),nearD=live&&depotLocked&&!nearC&&Math.hypot(Math.max(0,DP.A0-da,da-DP.A1),Math.max(0,DP.B0-db,db-26))<18,[ru,rvv]=rL(car.x,car.z),nearR=live&&railLocked&&!nearC&&!nearD&&Math.hypot(Math.max(0,344-ru,ru-RL.U1),Math.max(0,Math.abs(rvv)-RL.V))<16,nearM=live&&marinaLocked&&!nearC&&!nearD&&!nearR&&Math.hypot(Math.max(0,64-mu,mu-MR.U1),Math.max(0,Math.abs(mv)-MR.V-2))<18;
-  el.classList.toggle('on',nearC||nearM||nearD||nearR);if(!nearC&&!nearM&&!nearD&&!nearR)return;
-  const[name,left,done,need,where]=nearC?['City',lockLeft(),errandsDone,TOWN_NEED,' in the Valley']:nearR?['Railway Workshop',hillLeft(),hillDone,HILL_NEED,' to unlock it. Deliver to or from the Chapel, Shepherd\u2019s Hut, Lookout, Woodcutter\u2019s Camp or Lakeside Cottage']:nearD?['Machinery Depot',farmLeft(),farmDone,FARM_NEED,' to unlock it. Deliver to or from the Old Mill, Hilltop Farm, Vineyard or Orange Grove']:['Marina',beachLeft(),beachDone,MARINA_NEED,''];
-  const h=`<b class="t"><i class="ph-fill ph-lock-key"></i> ${name} locked</b>Finish <b>${left}</b>${nearD||nearR?where:where+' to unlock it'}<div class="pips">${Array.from({length:need},(_,k)=>`<i class="${k<done?'on':''}"></i>`).join('')}<small>${done}/${need}</small></div>`;
+  const el=$('cityLock'),live=running&&!paused,nearC=live&&cityLocked&&cityOut(car.x,car.z)<26,[mu,mv]=mL(car.x,car.z),[da,db]=dL(car.x,car.z),nearD=live&&depotLocked&&!nearC&&Math.hypot(Math.max(0,DP.A0-da,da-DP.A1),Math.max(0,DP.B0-db,db-26))<18,[ru,rvv]=rL(car.x,car.z),nearR=live&&railLocked&&!nearC&&!nearD&&Math.hypot(Math.max(0,344-ru,ru-RL.U1),Math.max(0,Math.abs(rvv)-RL.V))<16,nearP=live&&postLocked&&!nearC&&!cityLocked&&Math.hypot(Math.max(0,PC.X0-car.x,car.x-PC.X1),Math.max(0,PC.Z0-car.z,car.z-PC.Z1))<12,nearM=live&&marinaLocked&&!nearC&&!nearD&&!nearR&&Math.hypot(Math.max(0,64-mu,mu-MR.U1),Math.max(0,Math.abs(mv)-MR.V-2))<18;
+  el.classList.toggle('on',nearC||nearM||nearD||nearR||nearP);if(!nearC&&!nearM&&!nearD&&!nearR&&!nearP)return;
+  const[name,left,done,need,where]=nearC?['City',lockLeft(),errandsDone,TOWN_NEED,' in the Valley']:nearP?['Postal Center',postLeft(),postDone,POST_NEED,' to unlock it. Deliver to or from any stop in the city']:nearR?['Railway Workshop',hillLeft(),hillDone,HILL_NEED,' to unlock it. Deliver to or from the Chapel, Shepherd\u2019s Hut, Lookout, Woodcutter\u2019s Camp or Lakeside Cottage']:nearD?['Machinery Depot',farmLeft(),farmDone,FARM_NEED,' to unlock it. Deliver to or from the Old Mill, Hilltop Farm, Vineyard or Orange Grove']:['Marina',beachLeft(),beachDone,MARINA_NEED,''];
+  const h=`<b class="t"><i class="ph-fill ph-lock-key"></i> ${name} locked</b>Finish <b>${left}</b>${nearD||nearR||nearP?where:where+' to unlock it'}<div class="pips">${Array.from({length:need},(_,k)=>`<i class="${k<done?'on':''}"></i>`).join('')}<small>${done}/${need}</small></div>`;
   if(h!==lockHtml)el.innerHTML=lockHtml=h;
 }
 function lvErrandDone(){if(!cityLocked)return;errandsDone++;try{localStorage.setItem('sunfield-valley-errands',errandsDone);}catch(e){}
@@ -4296,6 +4429,24 @@ function unlockRail(){if(!railLocked)return;railLocked=false;for(const[m,mat] of
   let tries=0;const show=()=>{const d=$('lvBanner');if(d.style.opacity==='1'&&tries++<5){setTimeout(show,4800);return;}d.innerHTML='<b><i class="ph-fill ph-train-regional"></i> The railway yard is open!</b><span>Find the level crossing near the Vineyard, and touch the yellow truck to drive it</span>';d.style.opacity=1;setTimeout(()=>d.style.opacity=0,4500);bunkerSnd('mega');};show();}
 function hillErrandDone(){if(!railLocked)return;hillDone++;try{localStorage.setItem('sunfield-hill-errands',hillDone);}catch(e){}drawRailSign();if(hillDone>=HILL_NEED)setTimeout(unlockRail,3100);}
 if(railLocked)lockRail();
+
+// ---------- the locked Postal Center ----------
+const pGrayed=[];let postGate=null,postBox=null,drawPostSign=()=>{};
+const postLeft=()=>{const n=Math.max(0,POST_NEED-postDone);return`${n} ${postDone?'more ':''}city errand${n===1?'':'s'}`;};
+function lockPost(){
+  const was=new Set(dGlow);for(const o of postParts)o.traverse(m=>{if(!m.material)return;const old=m.material;pGrayed.push([m,old]);m.material=grayMat(old);if(was.has(old)&&!dGlow.includes(m.material))dGlow.push(m.material);});
+  cityBoxes.push(postBox={x0:PC.X0+.2,x1:PC.X1-.2,z0:PC.Z0+.2,z1:PC.Z1-.2});
+  const post=toon('#6f7172'),bar=toon('#b5b7b8'),cv=document.createElement('canvas');cv.width=1024;cv.height=340;const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const tm=new THREE.MeshBasicMaterial({map:t});postGate=new THREE.Group();scene.add(postGate);
+  for(const[x,a,b,r]of[[PC.X1-.3,PC.E0,PC.E1,Math.PI/2],[PC.X0+.3,PC.W0,PC.W1,-Math.PI/2]]){const G=new THREE.Group(),w=(b-a)/2;G.position.set(x,PC.Y,(a+b)/2);G.rotation.y=r;postGate.add(G);
+    for(const s of[-1,1])mesh(B(.4,5,.4),post,s*w,2.4,0,G);for(const y of[.5,1.2])mesh(B(w*2,.22,.16),bar,0,y,0,G);for(let k=-2;k<=2;k++)mesh(B(.45,1.3,.1),post,k*w*.38,.8,0,G);mesh(B(w*2,w*.64+.1,.24),post,0,3.9,0,G);const p=new THREE.Mesh(new THREE.PlaneGeometry(w*1.92,w*.6),tm);p.position.set(0,3.9,.14);G.add(p);}
+  drawPostSign=()=>{const c=cv.getContext('2d');c.fillStyle='#8b8d8e';c.fillRect(0,0,1024,340);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.font='700 80px Fredoka, system-ui, sans-serif';c.fillText('Postal Center locked',512,88,960);
+    c.font='600 50px Fredoka, system-ui, sans-serif';c.fillText(`Finish ${postLeft()} to unlock`,512,186,960);for(let k=0;k<POST_NEED;k++){c.fillStyle=k<postDone?'#f1c453':'#6a6c6d';c.beginPath();c.roundRect(512-(POST_NEED*130-20)/2+k*130,250,110,34,17);c.fill();}t.needsUpdate=true;};
+  drawPostSign();document.fonts.ready.then(()=>drawPostSign());
+}
+function unlockPost(){if(!postLocked)return;postLocked=false;for(const[m,mat] of pGrayed)m.material=mat;pGrayed.length=0;if(postGate){scene.remove(postGate);postGate=null;}const k=cityBoxes.indexOf(postBox);if(k>=0)cityBoxes.splice(k,1);$('cityLock').classList.remove('on');pv.cool=true;
+  let tries=0;const show=()=>{const d=$('lvBanner');if(d.style.opacity==='1'&&tries++<5){setTimeout(show,4800);return;}d.innerHTML='<b><i class="ph-fill ph-mailbox"></i> The Postal Center is open!</b><span>It’s on the main avenue past City Hall. Touch the red truck facing the docks, in the yellow bay, to drive it</span>';d.style.opacity=1;setTimeout(()=>d.style.opacity=0,4500);bunkerSnd('mega');};show();}
+function postErrandDone(){if(!postLocked)return;postDone++;try{localStorage.setItem('sunfield-post-errands',postDone);}catch(e){}drawPostSign();if(postDone>=POST_NEED)setTimeout(unlockPost,3100);}
+if(postLocked)lockPost();
 $('boatExit').addEventListener('pointerdown',e=>e.stopPropagation());$('boatExit').addEventListener('click',e=>{if(sail.b)leaveBoat();else leaveTractor();e.currentTarget.blur();});
 
 frame();
