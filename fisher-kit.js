@@ -1,5 +1,5 @@
 /* Fisher character kit: the character from 3d_character.html (rig, faces, moves, DevKit settings,
-   adult builds, outfits, villager looks). Shared by studio/3d_character.html, studio/npc-lineup.html, index.html and level-02.html,
+   adult builds, outfits, villager looks). Shared by studio/3d_character.html, studio/npc-lineup.html and index.html,
    so a change here, or a DevKit default edited here, reaches the NPCs in the levels too.
 
    It's a classic script (works from file:// too). Each page passes in its own three.js:

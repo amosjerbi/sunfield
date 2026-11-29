@@ -1,6 +1,6 @@
 # Sunfield
 
-A cosy Three.js driving game: pick a vehicle, run errands around a painterly valley, and try not to bounce your cargo out of the bed. Finish 5 errands to open the Town, a second level with traffic, police and weather.
+A cosy Three.js driving game: pick a vehicle, run errands around a painterly valley, and try not to bounce your cargo out of the bed. Finish 5 errands to unlock the gray, fenced-off city in the middle of it, with traffic, police and weather.
 
 Play it at [sun.ajerbi.com](https://sun.ajerbi.com).
 
@@ -28,12 +28,12 @@ Open `index.html` in a browser (a recent Chrome, Safari, Firefox or Edge with We
 | H | Horn |
 | C | Camera |
 | T | Skip to the next time of day |
-| Y | Cycle the weather: Auto, Clear, Fog, Rain (Town) |
+| Y | Cycle the weather: Auto, Clear, Fog, Rain |
 | R | Back to the road |
 | M | Mute |
 | Esc | Pause |
 
-On the start screen, use ‹ › to pick a vehicle, ↑ ↓ to switch between the Valley and the Town, and drag to spin it. On phones, touch and drag anywhere to steer, and hold the fire button to boost.
+On the start screen, use ‹ › to pick a vehicle and drag to spin it. On phones, touch and drag anywhere to steer, and hold the fire button to boost.
 
 ### Game controller
 
@@ -49,14 +49,13 @@ On the start screen, use ‹ › to pick a vehicle, ↑ ↓ to switch between th
 | Select (View) | Next time of day |
 | Start (Menu) | Pause |
 
-Menus work with the controller too: pick a vehicle with ← →, switch level with ↑ ↓, start with A, and move through the pause menu with ↑ ↓. A 🎮 badge on the start screen shows when a controller is detected, and it rumbles on hard hits.
+Menus work with the controller too: pick a vehicle with ← →, start with A, and move through the pause menu with ↑ ↓. A 🎮 badge on the start screen shows when a controller is detected, and it rumbles on hard hits.
 
 Browsers only see a controller after you press one of its buttons with the page open. On macOS, an 8BitDo in Switch mode works in Safari but not in Chrome or Brave, whose own Nintendo driver doesn't accept it.
 
-## Levels
+## The city
 
-- **The Valley** (`index.html`): where you start.
-- **The Town** (`level-02.html`): opens once you've finished 5 errands in the Valley. Pick it on the start screen, or use Pause → Go to the Town. Your progress is saved in the browser, so it stays unlocked.
+One map, all in one file. The city stands in the middle of the Valley, gray and fenced off, until you've finished 5 errands. Drive up to the fence and a card shows how many are left. On the fifth errand the fence comes down, the colour comes back, and traffic, people and police move in. Your progress is saved in the browser.
 
 ## Features
 
@@ -69,7 +68,7 @@ Browsers only see a controller after you press one of its buttons with the page 
 - Day, evening and night cycle with headlights
 - Sandy beach with tyre tracks, beach balls and a lifeguard tower
 
-### In the Town
+### In the city (once unlocked)
 
 - A grid of streets with traffic lights, cars that stop at red lights and give way at crossings, and people walking the pavements
 - Traffic you can shove: hit a car and it slides and spins away, then pulls back into its lane
@@ -82,8 +81,7 @@ Browsers only see a controller after you press one of its buttons with the page 
 
 ## Files
 
-- `index.html`: the Valley (level 1)
-- `level-02.html`: the Town (level 2)
+- `index.html`: the whole game
 - `ford-model.js`: Bruno's mesh (the truck model, packed so the game loads it as a script)
 - `music/`: background music and the grass driving sound
 - `screenshots/`: images used in this README
