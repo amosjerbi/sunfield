@@ -222,8 +222,8 @@
     <p><i class="ph-fill ph-person-simple"></i> Villagers wait at the stops with a little sign saying where they're going. Roll up slowly and they hop in the back (two at a time), then follow the compass (it turns their colour) to their place: drop them off to get paid and fill every gas tank. Big bumps bounce them out, and they don't like being bowled over!</p>
     <p><i class="ph-fill ph-sailboat"></i> At the marina, touch a boat with your truck to take the helm and roam the lake. Same driving keys; <kbd>R</kbd> (D-pad down) puts you back in the truck.</p>
     <p><i class="ph-fill ph-tractor"></i> At the Machinery Depot, touch the tractor with your truck to drive it. It's slow and heavy, but it shrugs off grass, sand and hills, and tows farm machines. <kbd>R</kbd> (D-pad down) puts you back in the truck.</p>
-    <p><i class="ph-fill ph-train-regional"></i> At the Railway Workshop, touch the yellow rail truck with your truck to drive it. Line up on the track and it drops onto the rails: fast, self-steering, and the only way over the viaducts. Slow down and hold left or right to come off.</p>
-    <p><i class="ph-fill ph-mailbox"></i> At the Postal Center in the city, touch the little red post truck in the yellow bay, facing the docks, to drive it: small, quick and sharp on its wheels. Load at the docks, then ease through four drops before the clock runs out.</p>
+    <p><i class="ph-fill ph-train-regional"></i> At the Railway Workshop, touch the red engine with your truck to drive the train. It’s fast, steers itself, and is the only way over the viaducts.</p>
+    <p><i class="ph-fill ph-mailbox"></i> At the Postal Center in the city, touch any of the little red post trucks to drive it: small, quick and sharp on its wheels. Load at the docks, then ease through four drops before the clock runs out.</p>
     <p class="townOnly"><i class="ph-fill ph-siren"></i> Everyone else just out for a walk gets scooped into the back if you drive into them, and each one is a wanted star (up to five). Police cars that touch you rescue a rider. Drive into the lake with riders aboard and the police give up, your riders swim for the shore, and your boost fills right up (no riders? dive fully under to lose them).</p>
     <p><i class="ph-fill ph-game-controller"></i> Controller: <kbd>Left stick</kbd> steer · <kbd>RT</kbd>/<kbd>A</kbd> gas · <kbd>LT</kbd>/<kbd>B</kbd> brake · <kbd>X</kbd> handbrake · <kbd>RB</kbd> boost · <kbd>Y</kbd> horn · <kbd>D-pad <i class="ph-fill ph-arrow-up"></i></kbd> camera · <kbd>D-pad <i class="ph-fill ph-arrow-down"></i></kbd> back to road · <kbd>Select</kbd> time of day · <kbd>Start</kbd> pause</p>
     <div class="boostInfo">
@@ -1569,7 +1569,7 @@ function spawnCop(){
   const c={...makeCop(),x,z,h:Math.atan2(car.x-x,car.z-z),v:0,slot:cops.length,leaving:false,stuck:0};
   c.g.position.set(x,heightAt(x,z),z);cops.push(c);}
 const COP_SLOTS=[[0,-6],[3.4,-3],[-3.4,-3],[3.6,-9],[-3.6,-9],[0,-12]];   // tailing positions behind the truck (truck frame: x right, z forward)
-function solidPush(c){   // keep cop cars out of buildings and big obstacles
+function solidPush(c){ { const p=fleetPush(c.x,c.z,1.2);if(p){c.x+=p[0];c.z+=p[1];c.stuck+=.02;} }   // keep cop cars out of buildings and big obstacles
   for(const b of cityBoxes){const qx=clamp(c.x,b.x0,b.x1),qz=clamp(c.z,b.z0,b.z1);let ex=c.x-qx,ez=c.z-qz,d=Math.hypot(ex,ez);
     if(c.x>b.x0&&c.x<b.x1&&c.z>b.z0&&c.z<b.z1){const m=Math.min(c.x-b.x0,b.x1-c.x,c.z-b.z0,b.z1-c.z);if(m===c.x-b.x0)c.x=b.x0-1.2;else if(m===b.x1-c.x)c.x=b.x1+1.2;else if(m===c.z-b.z0)c.z=b.z0-1.2;else c.z=b.z1+1.2;c.stuck+=.05;continue;}
     if(d<1.2&&d>1e-4){c.x+=ex/d*(1.2-d);c.z+=ez/d*(1.2-d);c.stuck+=.02;}}
@@ -2478,30 +2478,33 @@ function depotPush(x,z,r){const[u,v]=dL(x,z);if(u<-24||u>24||v<-24||v>29)return 
   for(const b of depotLocked?[...dBoxes,{u0:DP.A0+1,u1:19.6,v0:-20.6,v1:25.6}]:dBoxes){const cu=u+du,cv=v+dv,eu=cu-clamp(cu,b.u0,b.u1),ev=cv-clamp(cv,b.v0,b.v1),d=Math.hypot(eu,ev);if(d>=r)continue;
     if(d>1e-4){du+=eu/d*(r-d);dv+=ev/d*(r-d);}else{const p=cu-b.u0,c=b.u1-cu,e=cv-b.v0,f=b.v1-cv,m=Math.min(p,c,e,f);if(m===p)du-=p+r;else if(m===c)du+=c+r;else if(m===e)dv-=e+r;else dv+=f+r;}}
   return du||dv?[du*DP.c+dv*DP.s,du*DP.s-dv*DP.c]:null;}
-const yardPush=(x,z,r)=>{let p=marinaPush(x,z,r)||depotPush(x,z,r)||railPush(x,z,r);if(!p&&trac.on&&!sail.b){const s=trac.saved;   // the truck you left behind
+const yardPush=(x,z,r)=>{if(V.rail)return null;let p=trainPush(x,z,r)||marinaPush(x,z,r)||depotPush(x,z,r)||railPush(x,z,r);if(Math.abs(car.y-heightAt(x,z))<3||!p){const q=fleetPush(x+(p?p[0]:0),z+(p?p[1]:0),r);if(q)p=p?[p[0]+q[0],p[1]+q[1]]:q;}if(!p&&trac.on&&!sail.b&&!(trac.ghost&&alt===pv)){const s=trac.saved;   // the truck you left behind
     for(const o of s.V.cols){const ex=x-s.car.x-Math.sin(s.car.h)*o,ez=z-s.car.z-Math.cos(s.car.h)*o,d=Math.hypot(ex,ez),m=r+.85;if(d<m&&d>.01&&Math.abs(car.y-s.car.y)<3)return[ex/d*(m-d),ez/d*(m-d)];}}
   return p;};
 // ---------- the tractor: touch it with the truck and you're driving it; R (D-pad down) puts you back in the truck ----------
-let alt=null;   // the borrowed vehicle you're in (the tractor or the rail truck); trac.on says whether you are in one
+let alt=null;   // the borrowed vehicle you're in (the tractor, the train or the post truck); trac.on says whether you are in one
 const tracTouch=v=>Math.abs(car.y-v.y)<3&&truckPts().some(([x,z])=>{const dx=x-v.x,dz=z-v.z,s=Math.sin(v.h),c=Math.cos(v.h);return Math.hypot(Math.max(0,Math.abs(dx*s+dz*c)-v.hl),Math.max(0,Math.abs(dx*c-dz*s)-v.hw))<1.25;});
 function boardTractor(v=trac){
   for(const f of flames)f.visible=false;
-  trac.saved={car:{x:car.x,y:car.y,z:car.z,h:car.h,lastG:car.lastG,pitch:car.pitch,roll:car.roll},V,wheels,frontPivots,flames,rearDoor,truck,body,job};trac.on=true;alt=v;if(v.rail!==undefined){v.rail=0;v.cd=0;}
+  trac.saved={car:{x:car.x,y:car.y,z:car.z,h:car.h,lastG:car.lastG,pitch:car.pitch,roll:car.roll},V,wheels,frontPivots,flames,rearDoor,truck,body,job};trac.on=true;trac.ghost=v===pv;for(const f of fleet)f.cool=true;alt=v;if(v.rail!==undefined){v.rail=1;const q=railAt(car.x,car.z);   // the truck waits clear of the line
+    if(Math.abs(q.d)<5&&Math.abs(car.y-q.h)<2){const k=((q.d<0?-5:5)-q.d)/Math.hypot(car.x,car.z),s=trac.saved.car;s.x+=car.x*k;s.z+=car.z*k;s.y=s.lastG=groundAt2(s.x,s.z);truck.position.set(s.x,s.y,s.z);}}
   V=v.V;wheels=V.wheels;frontPivots=V.front;flames=V.flames;rearDoor=null;truck=v.g;body=v.body;ensureLamps();
   Object.assign(car,{x:v.x,y:v.y,z:v.z,h:v.h,lastG:v.y,vx:0,vz:0,vy:0,fwd:0,steer:0,air:false,boosting:false,pitch:0,roll:0});
-  camInit=false;padRumble(.5,.3,180);pickupSnd('yay');$('boatIcon').className=v.icon;$('boatName').textContent=v.name;$('boatCard').classList.add('on');
+  trac.bx=v.x;trac.bz=v.z;camInit=false;padRumble(.5,.3,180);pickupSnd('yay');$('boatIcon').className=v.icon;$('boatName').textContent=v.name;$('boatCard').classList.add('on');
   v.newJob(true);
 }
 function leaveTractor(){if(!trac.on)return;const s=trac.saved;if(trailer.on||(job&&job.tow&&trailer.g)){dropTrailer();scene.remove(trailer.g);trailer.g=null;}
-  Object.assign(alt,{x:car.x,y:groundAt2(car.x,car.z),z:car.z,h:car.h,moved:true,cool:true});trac.on=false;rv.rail=0;rv.load.visible=false;
+  Object.assign(alt,{x:car.x,y:groundAt2(car.x,car.z),z:car.z,h:car.h,moved:true,cool:true});trac.on=false;rv.rail=0;rv.load.visible=false;if(alt===pv){pv.p=car.pitch;pv.r=car.roll;}for(const f of fleet)f.cool=true;pv.cool=true;
   ({V,wheels,frontPivots,flames,rearDoor,truck,body}=s);Object.assign(car,s.car,{vx:0,vz:0,vy:0,fwd:0,steer:0,air:false,boosting:false});camInit=false;$('boatCard').classList.remove('on');
   job=s.job;if(job)refreshJob();else newJob();}
 function updateTractor(){
-  if(trac.on){alt.x=car.x;alt.y=car.y;alt.z=car.z;alt.h=car.h;return;}
+  if(trac.on){if(trac.ghost&&Math.hypot(car.x-trac.saved.car.x,car.z-trac.saved.car.z)>5.2&&Math.hypot(car.x-trac.bx,car.z-trac.bz)>2)trac.ghost=false;   // the truck you left is in the way of a parked one: drive through it once
+    alt.x=car.x;alt.y=car.y;alt.z=car.z;alt.h=car.h;return;}
+  updateFleet();if(trac.on)return;
   for(const v of[trac,rv,pv]){
     if(v.cool){if(!tracTouch(v))v.cool=false;}
     else if(running&&!(v===pv?postLocked||cityLocked:v===rv?railLocked:depotLocked)&&!sail.b&&!trailer.on&&tracTouch(v)){boardTractor(v);return;}
-    if(v.moved&&Math.hypot(car.x-v.x,car.z-v.z)>130){Object.assign(v,{x:v.x0,z:v.z0,h:v.h0,y:v.y0,moved:false,cool:true});v.g.position.set(v.x,v.y,v.z);v.g.rotation.y=v.h;v.body.rotation.set(0,0,0);v.body.position.y=0;}}   // out of sight: back home
+    if(v.moved&&Math.hypot(car.x-v.x,car.z-v.z)>130){Object.assign(v,{x:v.x0,z:v.z0,h:v.h0,y:v.y0,moved:false,cool:true});v.g.position.set(v.x,v.y,v.z);v.g.rotation.y=v.h;v.body.rotation.set(0,0,0);v.body.position.y=0;if(v===rv)rv.trail();}}   // out of sight: back home
 }
 // towing: bring a machine from one place to another
 function newTow(first){const depot=locs.findIndex(l=>l.kind==='depot'),stops=locs.map((l,i)=>l.town||l.marina||l.beach||l.bay||closedLoc(l)?-1:i).filter(i=>i>=0);let from=depot,to;
@@ -2594,42 +2597,107 @@ const railX={arms:[],lamps:[],t:0};
   // the end of each service road: a hut
   for(const k of RL.ends){const x0=RL.x[k],z0=RL.z[k],r=RL.r[k],x=x0+x0/r*11.5,z=z0+z0/r*11.5,H=new THREE.Group();mesh(B(3,2.6,2.6),wall,0,1.2,0,H);gableRoof(3,2.6,1.1,tile,H,2.5);mesh(B(.9,1.8,.08),slate,0,.9,-1.32,H);H.position.set(x,heightAt(x,z),z);H.rotation.y=Math.atan2(x0,z0);scene.add(H);bakeGroup(H);addObs(x,z,1.9);}
 }
-// ---------- the rail truck ----------
+// ---------- the train: a red diesel shunter pulling two coaches and a boxcar; it never leaves the rails ----------
 const rv=(()=>{const g=new THREE.Group(),body=new THREE.Group(),model=new THREE.Group();g.add(body);body.add(model);scene.add(g);
-  const y=toon('#f0b323'),yd=toon('#d1901a'),dark=toon('#2f3236'),grey=toon('#82888c'),ty=toon('#23262a'),gl=toon('#9fc3cc'),white=toon('#f1ede2'),lamp=toon('#f6e6a8'),red=toon('#c23a2c'),bed=toon('#5c5046'),st=new THREE.Group(),add=(q,m,x,yy,z,p=st)=>mesh(q,m,x,yy,z,p);
-  const ex=(pts,w,m,x=0)=>{const s=new THREE.Shape();pts.forEach(([z,h],k)=>k?s.lineTo(z,h):s.moveTo(z,h));s.closePath();const q=new THREE.ExtrudeGeometry(s,{depth:w-.12,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:2});q.translate(0,0,-(w-.12)/2);q.rotateY(-Math.PI/2);return add(q,m,x,0,0);};
-  ex([[1.98,.55],[1.98,1.02],[1.85,1.12],[.95,1.24],[.95,.55]],1.66,y);   // bonnet
-  ex([[1.0,.55],[1.0,1.22],[.62,1.95],[-.5,1.98],[-.55,.55]],1.66,y);     // cab
-  add(B(1.62,.06,1.0),yd,0,2.04,.05);const ws=add(B(1.42,.74,.05),gl,0,1.6,.87);ws.rotation.x=-.48;add(B(1.4,.55,.05),gl,0,1.62,-.6);
-  for(const s of[-1,1]){add(B(.05,.55,.78),gl,s*.835,1.62,.0);add(B(.04,.6,.02),dark,s*.84,.95,.48);add(B(.04,.6,.02),dark,s*.84,.95,-.48);add(B(.06,.05,.16),dark,s*.86,1.18,-.25);add(B(.16,.2,.08),dark,s*.95,1.4,.78);add(B(.06,.2,.95),yd,s*.86,.86,1.42);add(B(.06,.2,.95),yd,s*.86,.86,-1.35);
-    add(new THREE.CylinderGeometry(.15,.15,.08,14).rotateX(Math.PI/2),white,s*.56,.86,2.04);add(new THREE.CylinderGeometry(.11,.11,.1,14).rotateX(Math.PI/2),lamp,s*.56,.86,2.05);add(B(.12,.2,.05),red,s*.74,.82,-2.08);add(B(.07,.42,1.5),yd,s*.83,1.0,-1.32);}
-  add(B(.86,.26,.06),dark,0,.86,2.03);for(let k=-2;k<=2;k++)add(B(.12,.2,.04),grey,k*.17,.86,2.06);add(B(1.74,.18,.16),grey,0,.5,2.06);add(B(1.74,.16,.14),grey,0,.5,-2.06);add(B(1.66,.1,1.5),bed,0,.8,-1.32);add(B(1.66,.42,.07),yd,0,1.0,-2.04);add(B(1.66,.2,4),dark,0,.48,0);
-  add(B(.06,.5,.06),dark,-.6,2.2,-.55);add(B(.06,.5,.06),dark,.6,2.2,-.55);add(B(1.26,.06,.06),dark,0,2.4,-.55);for(let k=0;k<4;k++)add(B(1.6,.12,.02),k%2?y:dark,0,.5,2.15+k*0);
-  for(let k=-3;k<=3;k++){const q=add(B(.14,.16,.02),k%2?dark:y,k*.24,.5,2.15);q.rotation.z=0;}bakeGroup(st);st.traverse(o=>{if(o.isMesh)o.castShadow=true;});model.add(st);
-  const bm=new THREE.MeshBasicMaterial({color:'#ffa52a'}),bc=add(new THREE.CylinderGeometry(.11,.13,.2,12),bm,0,2.18,.1,model);
-  const wheels=[],front=[],mk=(par,x,yy,z)=>{const W=new THREE.Group(),t=new THREE.Group(),h=new THREE.Group();W.position.set(x,yy,z);mesh(new THREE.CylinderGeometry(.4,.4,.28,18).rotateZ(Math.PI/2),ty,0,0,0,t);mesh(new THREE.CylinderGeometry(.22,.22,.3,12).rotateZ(Math.PI/2),grey,0,0,0,h);mesh(B(.32,.1,.1),dark,0,0,.1,h);bakeGroup(t);bakeGroup(h);W.add(t,h);W.userData.r=.4;par.add(W);wheels.push(W);};
-  for(const s of[-1,1]){mk(model,s*.78,.4,-1.3);const p=new THREE.Group();p.position.set(s*.78,.4,1.36);model.add(p);mk(p,0,0,0);front.push(p);}
-  const guide=new THREE.Group();for(const z of[2.0,-1.98]){mesh(B(1.5,.08,.08),grey,0,.3,z,guide);for(const s of[-1,1]){mesh(new THREE.CylinderGeometry(.17,.17,.12,14).rotateZ(Math.PI/2),dark,s*.72,.27,z,guide);mesh(new THREE.CylinderGeometry(.23,.23,.04,14).rotateZ(Math.PI/2),grey,s*.64,.27,z,guide);mesh(B(.07,.3,.07),grey,s*.55,.42,z,guide);}}model.add(guide);
-  const load=new THREE.Group();mesh(B(1.1,.5,.9),toon('#c08a4c'),0,1.12,-1.1,load);for(let k=0;k<3;k++)mesh(B(1.3,.12,.22),toon('#8a5f43'),0,1.45,-1.35+k*.27,load);load.visible=false;model.add(load);
-  const V={id:'railtruck',name:'Rail truck',model,wheels,front,flames:[],ex:[.45,.4,-2.1],frontZ:1.36,rearZ:1.3,rearX:.78,wb:2.66,cols:[1.5,.2,-1.3],lamps:[[.56,.86,2.12],[-.56,.86,2.12]],trk:[[.78,1.36],[-.78,1.36],[.78,-1.3],[-.78,-1.3]],cam:[7.4,4,.9],hood:-2.1,maxRoad:17,maxOff:9,accel:8,turn:1.8,rail:true};
-  const[x,z]=rW(355.5,2),h=Math.atan2(RL.c,RL.s)-Math.PI/2+.25;
-  return{g,body,V,x,z,h,y:RL.Y,y0:RL.Y,x0:x,z0:z,h0:h,hl:2,hw:.85,cool:false,moved:false,name:'Rail truck',icon:'ph-fill ph-train-regional',guide,load,bm,rail:0,dir:1,cd:0,off:0,told:false};})();
-rv.g.position.set(rv.x,rv.y,rv.z);rv.g.rotation.y=rv.h;rv.guide.position.y=.16;railParts.push(rv.g);
-// On the rails: the truck follows the line whatever you do with the wheel. Slow down and hold left or right to come off (not on a viaduct).
+  const redC=toon('#d65f48',{emissive:'#331610'}),redD=toon('#b04a38'),cream=toon('#f3dfb4',{emissive:'#3a3020'}),dark=toon('#4a505b'),blk=toon('#24272c'),grey=toon('#6d747d'),rail=toon('#f1e6c8'),gl=toon('#6f9db2'),frm=toon('#4a3d36'),steel=toon('#9aa1a4'),amber=toon('#f0a22c'),tail=toon('#e0402c'),brass=toon('#e0963a'),lampW=toon('#fff3cf',{emissive:'#8a7a4a'});dGlow.push(redC,cream);
+  const bar=(p,m,x0,y0,z0,x1,y1,z1,r=.035)=>{const d=new THREE.Vector3(x1-x0,y1-y0,z1-z0),l=d.length(),o=mesh(new THREE.CylinderGeometry(r,r,l,6),m,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,p);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o;};
+  // a profile in x,y drawn along z, with softened edges
+  const ext=(p,pts,z0,z1,m,bv=.07)=>{const s=new THREE.Shape();pts.forEach(([x,y],k)=>k?s.lineTo(x,y):s.moveTo(x,y));s.closePath();return mesh(new THREE.ExtrudeGeometry(s,{depth:z1-z0-2*bv,bevelEnabled:bv>0,bevelThickness:bv,bevelSize:bv,bevelSegments:2}).translate(0,0,z0+bv),m,0,0,0,p);};
+  const arc=(w,y,h,t)=>{const a=[],b=[];for(let k=0;k<=12;k++){const x=lerp(w,-w,k/12),c=1-(x/w)**2;a.push([x,y+h*Math.sqrt(Math.max(0,c*.8+c*c*.2))]);b.unshift([x,y+(h-t)*Math.sqrt(Math.max(0,c))]);}return[...a,...b];};
+  const disc=(r,w,n=18)=>new THREE.CylinderGeometry(r,r,w,n).rotateZ(Math.PI/2),round=(r,w,n=18)=>new THREE.CylinderGeometry(r,r,w,n).rotateX(Math.PI/2);
+  const bogie=(p,z,wb,wheel)=>{for(const o of[-wb/2,wb/2]){if(wheel)for(const s of[-1,1]){mesh(disc(.42,.16,20),blk,s*.78,.58,z+o,p);mesh(disc(.46,.05,20),grey,s*.69,.58,z+o,p);mesh(disc(.13,.24,10),steel,s*.8,.58,z+o,p);}
+      for(const s of[-1,1]){mesh(B(.16,.34,.36),grey,s*.98,.6,z+o,p);mesh(round(.1,.08,10).rotateY(Math.PI/2),dark,s*1.07,.6,z+o,p);mesh(new THREE.CylinderGeometry(.08,.08,.24,8),steel,s*1.0,.87,z+o,p);}}
+    for(const s of[-1,1]){mesh(B(.14,.2,wb+.75),dark,s*.98,.78,z,p);mesh(B(.16,.3,.5),dark,s*1.0,.66,z,p);for(const o of[-.14,0,.14])mesh(new THREE.CylinderGeometry(.065,.065,.3,8),steel,s*1.08,.66,z+o,p);}mesh(B(1.7,.18,.5),dark,0,.8,z,p);};
+  const coupler=(p,z,s)=>{mesh(B(.34,.3,.5),blk,0,.86,z+s*.2,p);mesh(B(.46,.36,.2),dark,0,.86,z+s*.42,p);for(const x of[-.2,.2])mesh(new THREE.CylinderGeometry(.04,.04,.4,6),steel,x,.68,z+s*.22,p);};
+  // --- locomotive ---
+  const st=new THREE.Group(),add=(q,m,x,y,z)=>mesh(q,m,x,y,z,st);
+  const hood=(w,y,c)=>[[-w+.07,1.4],[w-.07,1.4],[w-.07,y-c],[w-.07-c,y-.07],[-w+.07+c,y-.07],[-w+.07,y-c]];
+  add(B(2.3,.2,8.3),dark,0,1.24,0);add(B(2.36,.07,8.36),grey,0,1.36,0);add(B(2.0,.3,3.0),dark,0,1.02,0);
+  ext(st,hood(.92,2.98,.2),.4,3.32,redC);ext(st,hood(.88,2.7,.18),-3.4,-1.1,redC);      // hoods
+  ext(st,[[-1.02,1.4],[1.02,1.4],[1.02,3.3],[-1.02,3.3]],-1.22,.62,redC,.06);             // cab
+  ext(st,arc(1.24,3.3,.36,.0).slice(0,13),-1.42,.82,cream,.05);                           // curved roof
+  // cream band all the way round
+  for(const s of[-1,1]){add(B(.03,.32,2.86),cream,s*.925,2.14,1.86);add(B(.03,.32,2.24),cream,s*.885,2.14,-2.25);add(B(.03,.32,1.82),cream,s*1.085,2.14,-.3);add(B(.025,.04,1.82),redD,s*1.085,2.36,-.3);
+    // side louvres: a dark panel of slats, two on the long hood
+    for(const[z,w,x]of[[1.45,.62,.92],[-2.5,.8,.88]]){add(B(.04,.86,w),redD,s*(x+.01),1.96,z);for(let k=0;k<8;k++)add(B(.06,.045,w-.08),blk,s*(x+.025),1.6+k*.105,z);}
+    add(B(.04,.5,.5),redD,s*.925,1.78,2.5);add(B(.05,.06,.05),steel,s*.94,1.8,2.32);for(const z of[.9,2.05,2.92])add(B(.03,1.16,.03),redD,s*.925,2.1,z);add(B(.03,1,.03),redD,s*.885,1.95,-1.9);
+    // cab: door, windows and handrails
+    add(B(.03,1.5,.03),redD,s*1.085,2.2,-.18);add(B(.03,1.5,.03),redD,s*1.085,2.2,.48);add(B(.06,.05,.16),steel,s*1.1,2.02,-.06);
+    for(const[z,w]of[[.15,.5],[-.72,.66]]){add(B(.04,.74,w+.1),redD,s*1.08,2.86,z);add(B(.05,.62,w),gl,s*1.09,2.86,z);if(w>.6)add(B(.06,.62,.04),redD,s*1.095,2.86,z);}
+    bar(st,rail,s*1.12,1.5,.56,s*1.12,2.5,.56,.025);bar(st,rail,s*1.12,1.5,-.26,s*1.12,2.5,-.26,.025);
+    // front and back cab windows beside the hoods
+    for(const z of[.63,-1.23]){add(B(.6,.42,.05),redD,s*.48,3.1,z);add(B(.5,.32,.07),gl,s*.48,3.1,z);}
+    // walkway rails
+    for(const[z0,z1]of[[.95,3.25],[-3.3,-1.4]]){const X=s*1.1;bar(st,rail,X,2.14,z0,X,2.14,z1);for(const z of[z0,(z0+z1)/2,z1])bar(st,rail,X,1.36,z,X,2.14,z);}
+    // steps at the four corners
+    for(const z of[3.75,-3.75]){for(const y of[.62,.92])add(B(.3,.06,.5),grey,s*1.05,y,z);for(const o of[-.26,.26])add(B(.06,.7,.05),dark,s*1.14,.96,z+o);}
+    add(B(.34,.5,1.1),grey,s*.92,.84,0);add(new THREE.CylinderGeometry(.2,.2,1.2,12).rotateX(Math.PI/2),steel,s*.82,.72,.0);}
+  // both ends: buffer beam, railings, lamps, striped plough
+  for(const e of[1,-1]){const F=new THREE.Group();F.rotation.y=e>0?0:Math.PI;st.add(F);const a=(q,m,x,y,z)=>mesh(q,m,x,y,z,F);
+    a(B(2.36,.52,.16),dark,0,1.12,4.16);for(const s of[-1,1]){a(round(.17,.14,16),dark,s*.95,1.56,4.2);a(round(.13,.16,16),lampW,s*.95,1.56,4.22);a(B(.4,.22,.12),blk,s*.82,1.14,4.24);a(B(.32,.15,.14),amber,s*.82,1.14,4.26);
+      bar(F,rail,s*1.1,1.36,4.1,s*1.1,2.2,4.1);bar(F,rail,s*.42,1.36,4.14,s*.42,2.2,4.14);bar(F,rail,s*1.1,2.2,4.1,s*.42,2.2,4.14);bar(F,rail,s*1.1,2.2,4.1,s*1.1,2.2,3.5);bar(F,rail,s*1.1,2.2,3.5,s*1.1,1.36,3.5);}
+    bar(F,rail,-.42,1.78,4.14,.42,1.78,4.14);coupler(F,4.2,1);
+    // plough: cream with red chevrons
+    const P=new THREE.Group();P.position.set(0,.5,4.36);P.rotation.x=.14;F.add(P);mesh(B(2.1,.56,.08),cream,0,0,0,P);for(const s of[-1,1])for(let k=0;k<4;k++){const x=.02+k*.29,c=q=>s*Math.min(q,1.05),sh=new THREE.Shape();sh.moveTo(c(x),.28);sh.lineTo(c(x+.15),.28);sh.lineTo(c(x+.15+.3),-.28);sh.lineTo(c(x+.3),-.28);sh.closePath();const q=new THREE.ShapeGeometry(sh);mesh(q,tail,0,0,.045,P);}}
+  // nose: headlamp, outlined panel, grab irons
+  const nose=(z,w,top,d)=>{const pts=[[-.56,.95],[.56,.95],[.66,.8],[.66,.5],[.42,0],[-.42,0],[-.66,.5],[-.66,.8]],mk=(k,m,zz)=>{const s=new THREE.Shape();pts.forEach(([x,y],i)=>{const X=x*k*w,Y=(y-.48)*k+top;i?s.lineTo(X,Y):s.moveTo(X,Y);});s.closePath();const o=mesh(new THREE.ExtrudeGeometry(s,{depth:.03,bevelEnabled:false}),m,0,0,0,st);o.position.z=z;if(d<0){o.rotation.y=Math.PI;o.position.z=z;}o.translateZ(zz);};mk(1,cream,0);mk(.84,redC,.02);mk(.5,redD,.03);mk(.45,redC,.04);};
+  nose(3.32,1,2.0,1);nose(-3.4,.95,1.95,-1);
+  for(const s of[-1,1]){add(B(.28,.32,.03),cream,s*.79,2.14,3.325);add(B(.24,.32,.03),cream,s*.76,2.14,-3.405);}
+  add(round(.27,.3,20),redC,0,2.72,3.3);add(round(.25,.1,20),cream,0,2.72,3.45);add(round(.2,.13,20),lampW,0,2.72,3.45);add(round(.16,.2,16),dark,0,2.5,-3.42);add(round(.12,.24,16),tail,0,2.5,-3.42);
+  // roof: stack, horn, vents
+  add(B(.42,.36,.34),cream,-.3,3.72,-.45);add(B(.5,.08,.42),redD,-.3,3.9,-.45);add(new THREE.CylinderGeometry(.14,.17,.4,12),dark,0,3.1,1.6);add(B(.9,.08,.8),redD,0,2.97,2.4);add(B(.7,.07,.6),blk,0,3.0,2.4);add(B(.8,.07,1.2),redD,0,2.68,-2.3);
+  bar(st,steel,.62,3.45,.6,.62,3.82,.6,.04);{const h=add(new THREE.CylinderGeometry(.2,.05,.5,16,1,false).rotateX(Math.PI/2),brass,.62,3.86,.78);h.rotation.x=-.06;add(round(.13,.03,14),blk,.62,3.885,1.02);}
+  bogie(st,2.25,1.5,false);bogie(st,-2.25,1.5,false);bakeGroup(st);model.add(st);
+  const wheels=[];for(const z of[3,1.5,-1.5,-3]){const W=new THREE.Group(),t=new THREE.Group(),h=new THREE.Group();W.position.set(0,.58,z);for(const s of[-1,1]){mesh(disc(.42,.16,20),blk,s*.78,0,0,t);mesh(disc(.46,.05,20),grey,s*.69,0,0,t);mesh(disc(.13,.24,10),steel,s*.8,0,0,h);mesh(B(.22,.07,.5),grey,s*.78,0,0,h);}bakeGroup(t);bakeGroup(h);W.add(t,h);W.userData.r=.42;model.add(W);wheels.push(W);}
+  // --- carriages ---
+  const wagon=L=>{const o={g:new THREE.Group(),L,b:L/2-1.75};scene.add(o.g);return o;};
+  const base=(G,L)=>{mesh(B(2.2,.2,L),dark,0,1.14,0,G);mesh(B(1.5,.36,L*.34),dark,0,.86,0,G);for(const s of[-1,1]){mesh(B(.3,.42,1),grey,s*.8,.8,s*.5,G);bogie(G,s*(L/2-1.75),1.3,true);coupler(G,s*(L/2-.1),s);}};
+  const coach=(lo,hi,ln,roofC)=>{const L=9.6,o=wagon(L),G=new THREE.Group(),lm=toon(lo,{emissive:'#10180a'}),hm=toon(hi,{emissive:'#33291a'}),lnM=toon(ln),rf=toon(roofC),wl=toon('#8fb0b4');dGlow.push(lm,hm);base(G,L);const E=L/2-.95;
+    mesh(B(2.3,.84,E*2),lm,0,1.66,0,G);mesh(B(2.28,1.14,E*2),hm,0,2.64,0,G);for(const s of[-1,1]){mesh(B(.03,.05,E*2),lnM,s*1.155,2.1,0,G);mesh(B(.03,.03,E*2),lnM,s*1.155,1.4,0,G);
+      for(let k=0;k<8;k++){const z=-E+.62+(k+.5)*(E*2-1.24)/8;mesh(B(.04,.78,.6),frm,s*1.145,2.66,z,G);mesh(B(.05,.66,.48),wl,s*1.15,2.66,z,G);mesh(B(.06,.04,.48),frm,s*1.152,2.66,z,G);}
+      for(const e of[-1,1]){mesh(B(.04,1.6,.5),lm,s*1.15,2.1,e*(E-.34),G);mesh(B(.05,.62,.34),wl,s*1.155,2.62,e*(E-.34),G);mesh(B(.06,.05,.1),lnM,s*1.17,2.0,e*(E-.5),G);}
+      mesh(B(.04,.1,.7),lnM,s*1.16,1.72,0,G);mesh(B(.05,.14,E*2),rf,s*1.17,3.2,0,G);}
+    ext(G,arc(1.26,3.16,.5,0).slice(0,13),-L/2+.12,L/2-.12,rf,.05);for(const z of[-3,-1,1,3]){mesh(B(.5,.2,.7),dark,0,3.72,z,G);mesh(B(.6,.06,.8),rf,0,3.84,z,G);}
+    // open platforms at the ends: a shaded doorway under an arched canopy
+    for(const e of[-1,1]){const z=e*(L/2-.5);mesh(B(1.9,1.84,.04),frm,0,2.24,e*(E+.01),G);mesh(B(.84,1.66,.06),lm,0,2.1,e*(E+.03),G);mesh(B(.52,.66,.08),wl,0,2.52,e*(E+.03),G);mesh(B(.06,.12,.12),lnM,.32,2,e*(E+.05),G);mesh(B(2.2,.1,.95),grey,0,1.27,z,G);
+      for(const s of[-1,1]){mesh(B(.22,1.96,.1),hm,s*1.04,2.22,e*(L/2-.16),G);mesh(B(.24,.8,.11),lm,s*1.04,1.66,e*(L/2-.16),G);mesh(B(.16,.22,.1),tail,s*1.02,1.5,e*(L/2-.08),G);bar(G,rail,s*.9,2.05,e*(L/2-.14),s*.42,2.05,e*(L/2-.14),.03);bar(G,rail,s*.42,2.05,e*(L/2-.14),s*.42,1.3,e*(L/2-.14),.03);for(const y of[.62,.94])mesh(B(.28,.06,.6),grey,s*1.05,y,z,G);}
+      ext(G,[[-1.15,3.16],[-1.15,2.92],[-.8,3.1],[-.4,3.2],[0,3.24],[.4,3.2],[.8,3.1],[1.15,2.92],[1.15,3.16],[.8,3.42],[0,3.6],[-.8,3.42]],e>0?L/2-.22:-L/2+.1,e>0?L/2-.1:-L/2+.22,hm,0);}
+    bakeGroup(G);o.g.add(G);return o;};
+  const green=coach('#7c9a52','#f0dcae','#d9b65a','#4d5362'),teal=coach('#5a979b','#e6e2c8','#d9b65a','#59606b');
+  const box=wagon(7.4),load=new THREE.Group(),doors=new THREE.Group();{const L=7.4,G=new THREE.Group(),m=toon('#a04a38',{emissive:'#2a0d08'}),d=toon('#82382b'),rf=toon('#7c4034');dGlow.push(m);base(G,L);
+    for(const e of[-1,1]){mesh(B(2.2,2.0,L/2-1.05),m,0,2.22,e*(L/4+.38),G);}mesh(B(2.1,.1,2.2),frm,0,1.26,0,G);mesh(B(2.2,.18,L-.2),m,0,3.2,0,G);mesh(B(.2,1.9,1.9),blk,0,2.2,0,G);
+    ext(G,[[-1.2,3.22],[1.2,3.22],[1.2,3.32],[0,3.66],[-1.2,3.32]],-L/2+.05,L/2-.05,rf,.04);for(const s of[-1,1]){for(let k=0;k<=8;k++){const z=-L/2+.2+k*(L-.4)/8;if(Math.abs(z)<.9)continue;mesh(B(.06,1.98,.09),d,s*1.12,2.22,z,G);}for(const y of[1.3,3.14])mesh(B(.07,.12,L-.3),d,s*1.12,y,0,G);for(const e of[-1,1])bar(G,d,s*1.12,1.4,e*1.2,s*1.12,3.05,e*2.9,.04);
+      for(let k=0;k<4;k++)bar(G,steel,s*1.16,1.5+k*.42,L/2-.32,s*1.16,1.5+k*.42,L/2-.7,.025);
+      mesh(B(.1,1.8,1.96),m,s*1.1,2.22,0,doors);for(const y of[1.4,2.2,3.02])mesh(B(.06,.1,1.9),d,s*1.16,y,0,doors);for(const z of[-.9,0,.9])mesh(B(.06,1.74,.09),d,s*1.16,2.22,z,doors);const b=bar(doors,d,s*1.17,1.45,-.85,s*1.17,2.15,.0,.03);mesh(B(.06,.26,.08),steel,s*1.19,2.0,.6,doors);
+      // what you see through the doors when it's loaded
+      for(const[y,z,w,h]of[[1.62,-.45,.8,.66],[1.6,.45,.84,.62],[2.24,-.42,.72,.56],[2.2,.46,.76,.54]]){mesh(B(.8,h,w),toon('#c08a4c'),s*.72,y,z,load);mesh(B(.84,.07,w+.04),toon('#8a5f43'),s*.72,y,z,load);}}
+    for(const e of[-1,1]){for(const x of[-.6,0,.6])mesh(B(.09,1.98,.06),d,x,2.22,e*(L/2-.12),G);mesh(B(2.2,.1,.07),d,0,2.2,e*(L/2-.12),G);}
+    bakeGroup(G);bakeGroup(load);bakeGroup(doors);load.visible=false;box.g.add(G,load,doors);}
+  const cars=[green,box,teal];
+  // put the carriages where they belong behind the engine, at rail position f
+  const step=(f,d)=>{const i=((Math.floor(f)%RL.N)+RL.N)%RL.N;return f+d/Math.hypot(RL.x[(i+1)%RL.N]-RL.x[i],RL.z[(i+1)%RL.N]-RL.z[i]);};
+  const trail=()=>{let f=railAt(r.x,r.z).f,d=-r.dir;f=step(f,d*4.35);for(const c of cars){f=step(f,d*(.3+c.L/2-c.b));const a=railPt(f);f=step(f,d*c.b*2);const b=railPt(f);f=step(f,d*(c.L/2-c.b));const l=Math.hypot(a[0]-b[0],a[1]-b[1]);c.x=(a[0]+b[0])/2;c.z=(a[1]+b[1])/2;c.y=(a[2]+b[2])/2;c.h=Math.atan2(a[0]-b[0],a[1]-b[1]);c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(-Math.atan2(a[2]-b[2],l),c.h,0,'YXZ');}};
+  // parked beside the yard, nose to the level crossing
+  const k0=RL.A/(Math.PI*2)*RL.N,f0=k0-1.8/(RL.r[Math.round(k0)]*Math.PI*2/RL.N),[x,z,y]=railPt(f0),[tx,tz]=railTan(f0),h=Math.atan2(tx,tz);
+  const V={id:'train',name:'Train',model,wheels,front:[],flames:[],ex:[.3,3.9,-.45],frontZ:2.6,rearZ:2.6,rearX:.5,wb:5.2,cols:[3.1,1.1,-1.1,-3.1],lamps:[[0,2.72,3.5],[.95,1.56,4.28],[-.95,1.56,4.28]],trk:[],cam:[13,6.6,1.6],hood:-4.8,maxRoad:17,maxOff:9,accel:8,turn:0,rail:true};
+  const r={g,body,V,x,z,h,y,y0:y,x0:x,z0:z,h0:h,hl:4.2,hw:1.15,cool:false,moved:false,name:'Train',icon:'ph-fill ph-train-regional',load,doors,cars,trail,rail:0,dir:1,told:false};return r;})();
+rv.g.position.set(rv.x,rv.y,rv.z);rv.g.rotation.y=rv.h;rv.trail();railParts.push(rv.g,...rv.cars.map(c=>c.g));
+// the workshop stop, as seen from the train: on the line at the level crossing
+const railSpot=(()=>{const L=locs.find(l=>l.kind==='rail'),[x,z]=railPt(RL.A/(Math.PI*2)*RL.N-RL.RV/(RL.r[Math.round(RL.A/(Math.PI*2)*RL.N)]*Math.PI*2/RL.N));return{...L,x,z};})();
+const jobLoc=()=>{const L=locs[job.phase==='pickup'?job.from:job.to];return job.railJob&&L.kind==='rail'?railSpot:L;};
+// the parked train is solid
+function trainPush(x,z,r){if(trac.on&&alt===rv)return null;let px=0,pz=0;for(const o of[rv,...rv.cars]){const dx=x+px-o.x,dz=z+pz-o.z;if(dx*dx+dz*dz>64||Math.abs(car.y-o.y)>3)continue;const s=Math.sin(o.h),c=Math.cos(o.h),u=dx*s+dz*c,v=dx*c-dz*s,hl=o.L?o.L/2:o.hl,hw=1.12,eu=u-clamp(u,-hl,hl),ev=v-clamp(v,-hw,hw),d=Math.hypot(eu,ev);if(d>=r)continue;
+    let a=0,b=0;if(d>1e-4){a=eu/d*(r-d);b=ev/d*(r-d);}else b=(v<0?-1:1)*(hw-Math.abs(v)+r);px+=a*s+b*c;pz+=a*c-b*s;}return px||pz?[px,pz]:null;}
+// On the rails: the train follows the line whatever you do with the wheel.
 function railStep(dt){
   if(!V.rail){const q=railAt(car.x,car.z);   // nobody else gets onto a viaduct
-    if(RL.via[q.i]&&Math.abs(q.d)<2.6&&Math.abs(car.y-q.h)<2.2){let a=q.i,b=q.i;while(RL.via[(a-1+RL.N)%RL.N])a--;while(RL.via[(b+1)%RL.N])b++;const e=q.f-a<b-q.f?a-1:b+1,[x,z,h]=railPt(e),p=railPt(q.f);if(Math.hypot(x-p[0],z-p[1])<9){const[tx,tz]=railTan(e),s=e<q.f?-1:1,n=Math.hypot(x-p[0],z-p[1]);const v=shoveCar(tx*s*n,tz*s*n);if(v>2)thud(v);if(v>1&&(!rv.hint||elapsed>rv.hint)){rv.hint=elapsed+12;toast('Rail vehicles only','Only the rail truck can cross the viaduct',2);}}}
+    if(RL.via[q.i]&&Math.abs(q.d)<2.6&&Math.abs(car.y-q.h)<2.2){let a=q.i,b=q.i;while(RL.via[(a-1+RL.N)%RL.N])a--;while(RL.via[(b+1)%RL.N])b++;const e=q.f-a<b-q.f?a-1:b+1,[x,z,h]=railPt(e),p=railPt(q.f);if(Math.hypot(x-p[0],z-p[1])<9){const[tx,tz]=railTan(e),s=e<q.f?-1:1,n=Math.hypot(x-p[0],z-p[1]);const v=shoveCar(tx*s*n,tz*s*n);if(v>2)thud(v);if(v>1&&(!rv.hint||elapsed>rv.hint)){rv.hint=elapsed+12;toast('Rail vehicles only','Only the train can cross the viaduct',2);}}}
     return;}
-  rv.cd-=dt;const q=railAt(car.x,car.z),[tx,tz]=railTan(q.f),th=Math.atan2(tx,tz),sp=Math.hypot(car.vx,car.vz);
-  if(!rv.rail){const dir=Math.abs(angDiff(th,car.h))<Math.PI/2?1:-1,mis=Math.abs(angDiff(dir>0?th:th+Math.PI,car.h));
-    if(rv.cd<0&&!car.air&&Math.abs(q.d)<1.25&&mis<.55&&Math.abs(car.y-q.h)<1){rv.rail=1;rv.dir=dir;rv.off=0;$('boatName').textContent='Rail truck · on the rails';pickupSnd('yay');padRumble(.4,.2,120);if(!rv.told){rv.told=true;toast('On the rails!','It steers itself. To get off, slow down and hold left or right',3);}}
-    return;}
+  const q=railAt(car.x,car.z),[tx,tz]=railTan(q.f),th=Math.atan2(tx,tz);if(!rv.told){rv.told=true;toast('All aboard!','Just go and stop, the rails do the steering',3);}
   const[x,z]=railPt(q.f),h=rv.dir>0?th:th+Math.PI,fx=Math.sin(h),fz=Math.cos(h);car.x=x;car.z=z;car.h+=angDiff(h,car.h);const f=car.vx*fx+car.vz*fz;car.vx=fx*f;car.vz=fz*f;car.fwd=f;
-  rv.off=Math.abs(car.steer)>.7&&Math.abs(f)<7&&!RL.via[q.i]?rv.off+dt:0;
-  if(rv.off>.35){rv.rail=0;rv.cd=2;rv.off=0;car.h+=car.steer*.6;$('boatName').textContent='Rail truck';}
 }
 const railDeckH=(x,z)=>{const r=Math.hypot(x,z);if(r<325||r>405)return-1e9;const q=railAt(x,z),a=Math.abs(q.d);return RL.via[q.i]?(a<2.2?q.h:-1e9):a<1.7?q.h-.02:a<2.6?lerp(q.h-.02,q.h-.36,(a-1.7)/.9):-1e9;};
-function updateRail(dt){const on=trac.on&&alt===rv&&rv.rail;rv.guide.position.y+=((on?-.02:.16)-rv.guide.position.y)*Math.min(1,dt*6);rv.bm.color.set(trac.on&&alt===rv&&Math.floor(elapsed*3)%2?'#fff0b0':'#e08a1a');
+function updateRail(dt){const on=trac.on&&alt===rv&&rv.rail;rv.doors.visible=!rv.load.visible;if(on)rv.trail();if(on&&Math.random()<dt*(car.throttle?9:2)){const s=Math.sin(car.h),c=Math.cos(car.h);puff(car.x+s*1.6,car.y+3.4,car.z+c*1.6,.8,-car.vx*.2,-car.vz*.2,'#8d8a88');}
   const[cx,cz]=rW(338,RL.RV),near=on&&Math.hypot(car.x-cx,car.z-cz)<60;railX.t+=((near?1:0)-railX.t)*Math.min(1,dt*2.2);for(const[a,s]of railX.arms)a.rotation.z=-s*(1-railX.t)*1.5;const bl=Math.floor(elapsed*2.5)%2===1;for(const[m,r]of railX.lamps)m.color.set(near&&bl===r?'#ff3b2e':'#6a1512');}
 function railPush(x,z,r){const[u,v]=rL(x,z);if(u<329||u>389||Math.abs(v)>39)return null;let du=0,dv=0;
   for(const b of railLocked?[...rBoxes,{u0:345.4,u1:385,v0:-35,v1:35}]:rBoxes){const cu=u+du,cv=v+dv,eu=cu-clamp(cu,b.u0,b.u1),ev=cv-clamp(cv,b.v0,b.v1),d=Math.hypot(eu,ev);if(d>=r)continue;
@@ -2638,8 +2706,8 @@ function railPush(x,z,r){const[u,v]=rL(x,z);if(u<329||u>389||Math.abs(v)>39)retu
 // railway jobs: supplies from the workshop to the halts round the line, and back
 const RAIL_CARGO=['Sleepers','Signal lamps','Cable drum','Rail clips','Toolboxes','Spare points','Track ballast'];
 rv.newJob=first=>{const home=locs.findIndex(l=>l.kind==='rail'),st=locs.map((l,i)=>l.kind==='halt'?i:-1).filter(i=>i>=0);let from=home,to=pick(st);if(!first&&lastLoc!==undefined&&locs[lastLoc]&&locs[lastLoc].kind==='halt'){from=lastLoc;do{to=pick([...st,home]);}while(to===from);}
-  rv.load.visible=false;job={railJob:true,from,to,cargo:{name:pick(RAIL_CARGO),items:1,color:'#f0b323'},phase:'pickup',t:0,left:0};refreshJob();};
-function checkRail(){const L=locs[job.phase==='pickup'?job.from:job.to],d=Math.hypot(car.x-L.x,car.z-L.z),sp=Math.hypot(car.vx,car.vz);if(d>7||sp>4.5)return;
+  rv.load.visible=false;job={railJob:true,from,to,cargo:{name:pick(RAIL_CARGO),items:1,color:'#d8492f'},phase:'pickup',t:0,left:0};refreshJob();};
+function checkRail(){const L=jobLoc(),d=Math.hypot(car.x-L.x,car.z-L.z),sp=Math.hypot(car.vx,car.vz);if(d>7||sp>4.5)return;
   if(job.phase==='pickup'){rv.load.visible=true;poof(car.x,car.y+1,car.z);pickupSnd('yay');job.phase='deliver';job.t=0;refreshJob();}
   else{const F=locs[job.from],dist=Math.hypot(L.x-F.x,L.z-F.z),par=25+dist/8,pay=Math.round(50+dist*.25+40*clamp(1-Math.max(0,job.t-par)/par,0,1));rv.load.visible=false;poof(car.x,car.y+1,car.z);finishErrand(pay,`${job.cargo.name} delivered by rail.`);}}
 // ---------- the Postal Center: sorting warehouse, loading docks and mail cages on a city block, and a small post van to drive ----------
@@ -2675,8 +2743,10 @@ const pv=(()=>{const g=new THREE.Group(),body=new THREE.Group(),model=new THREE.
   const wheels=[],front=[],mk=(par,x,y,z)=>{const W=new THREE.Group(),t=new THREE.Group(),h=new THREE.Group();W.position.set(x,y,z);mesh(new THREE.CylinderGeometry(.31,.31,.22,18).rotateZ(Math.PI/2),vanKit.ty,0,0,0,t);mesh(new THREE.CylinderGeometry(.18,.18,.24,12).rotateZ(Math.PI/2),vanKit.grey,0,0,0,h);mesh(B(.26,.07,.3),vanKit.ty,0,0,0,h);W.add(t,h);W.userData.r=.31;par.add(W);wheels.push(W);};
   for(const s of[-1,1]){mk(model,s*.74,.31,-1.12);const p=new THREE.Group();p.position.set(s*.74,.31,1.12);model.add(p);mk(p,0,0,0);front.push(p);}
   const V={id:'postvan',name:'Post truck',model,wheels,front,flames:[],ex:[.4,.35,-1.9],frontZ:1.12,rearZ:1.12,rearX:.74,wb:2.24,cols:[1.1,0,-1.1],lamps:[[.58,.82,1.92],[-.58,.82,1.92]],trk:[[.74,1.12],[-.74,1.12],[.74,-1.12],[-.74,-1.12]],cam:[6.1,3.5,.9],hood:-1.95,maxRoad:24.5,maxOff:9.5,accel:14.5,turn:2.35,nimble:true};
-  return{g,body,V,x:PC.VX,z:PC.VZ,h:0,y:PC.Y,y0:PC.Y,x0:PC.VX,z0:PC.VZ,h0:0,hl:1.95,hw:.85,cool:false,moved:false,name:'Post truck',icon:'ph-fill ph-mailbox'};})();
+  return{g,body,V,x:PC.VX,z:PC.VZ,h:0,y:PC.Y,y0:PC.Y,x0:PC.VX,z0:PC.VZ,h0:0,hl:1.95,hw:.85,p:0,r:0,cool:false,moved:false,name:'Post truck',icon:'ph-fill ph-mailbox'};})();
 pv.g.position.set(pv.x,pv.y,pv.z);pv.g.rotation.y=pv.h;postParts.push(pv.g);
+// every parked red truck is drivable: there is one drivable rig (pv), and touching a parked truck swaps the rig into its place
+const fleet=[];let fleetIM=[],drawFleet=()=>{};
 { const G=new THREE.Group(),Y=PC.Y,add=(q,m,x,y,z,p=G)=>mesh(q,m,x,y,z,p),box=(x0,x1,z0,z1)=>cityBoxes.push({x0,x1,z0,z1});G.position.y=Y;
   const E=(c,e)=>{const m=toon(c,{emissive:e});dGlow.push(m);return m;},brick=E('#e9e4da','#3c3a36'),line=toon('#c9c3b6'),clad=E('#8a5a44','#2c1a12'),rib=toon('#70462f'),roof=toon('#c9ccca'),trim=toon('#f2efe6'),dark=toon('#2d3034'),door=E('#c4c9cc','#2c2e30'),groove=toon('#9aa0a4'),asph=toon('#5a5b63'),white=toon('#efece2'),yel=toon('#f0b93a'),conc=toon('#b4b2aa'),steel=toon('#a3a9ad'),blue=toon('#3f6f96'),card=toon('#b98850'),card2=toon('#d3a76c'),sack=toon('#cbbf9d'),sack2=toon('#7f8f9c'),inW=toon('#d9d2c0',{emissive:'#6b6248'}),belt=toon('#3a3d42'),green=toon('#4d7a4a'),
     glass=new THREE.MeshToonMaterial({color:'#7d9fae',emissive:'#ffdf9c',emissiveIntensity:0,gradientMap:grad}),lampM=new THREE.MeshToonMaterial({color:'#f4ecd0',emissive:'#ffdf9c',emissiveIntensity:0,gradientMap:grad});cityGlow.push([glass,.9],[lampM,1.8]);
@@ -2684,7 +2754,7 @@ pv.g.position.set(pv.x,pv.y,pv.z);pv.g.rotation.y=pv.h;postParts.push(pv.g);
   // ground, gate aprons and markings
   const flat=(a,b,c,d,m,y=.1)=>add(B(b-a,.04,d-c),m,(a+b)/2,y,(c+d)/2);
   flat(X0,X1,Z0,Z1,asph);flat(X1,X1+3,PC.E0,PC.E1,asph,.12);flat(X0-3,X0,PC.W0,PC.W1,asph,.12);
-  for(let x=229;x<239.9;x+=2.7)flat(x-.06,x+.06,70.6,75.6,white,.14);for(const x of[211.1,213.8])flat(x-.06,x+.06,60,64.4,yel,.14);for(let x=203;x<216;x+=2.7)flat(x-.06,x+.06,60,64.4,white,.14);
+  for(let x=229;x<239.9;x+=2.7)flat(x-.06,x+.06,70.6,75.6,white,.14);for(let x=203;x<216;x+=2.7)flat(x-.06,x+.06,60,64.4,white,.14);
   for(const x of[207.2,212.4,217.6,222.8])for(const s of[-1,1])flat(x+s*1.6-.06,x+s*1.6+.06,70,74.4,yel,.14);
   for(let x=204;x<226;x+=4)flat(x,x+1.6,67.42,67.58,white,.14);
   // sorting hall: front wall with four dock doors, two of them up so you can see the belts inside
@@ -2736,7 +2806,7 @@ pv.g.position.set(pv.x,pv.y,pv.z);pv.g.rotation.y=pv.h;postParts.push(pv.g);
   // the hall, the docks and the steps are solid
   box(hx0-.2,ox1+.2,wz-.6,bz+.2);box(hx0,hx1,wz-2.3,wz);
   // parked vans, a post box, lamps, bins, picnic bench
-  const van=(x,z,r)=>{const g=vanKit.G.clone();g.position.set(x,.1,z);g.rotation.y=r;G.add(g);for(const s of[-1,1])for(const t of[-1,1])mesh(new THREE.CylinderGeometry(.31,.31,.22,14).rotateZ(Math.PI/2),vanKit.ty,s*.74,.31,t*1.12,g);for(const s of[-1,1])for(const t of[-1,1])mesh(new THREE.CylinderGeometry(.18,.18,.24,10).rotateZ(Math.PI/2),vanKit.grey,s*.74,.31,t*1.12,g);box(x-.85,x+.85,z-1.9,z+1.9);};
+  const van=(x,z,h)=>fleet.push({x,y:Y,z,h,p:0,r:0,x0:x,y0:Y,z0:z,h0:h,hl:pv.hl,hw:pv.hw,moved:false,cool:false});
   van(230.35,72.9,Math.PI);van(233.05,72.9,Math.PI);van(235.75,72.9,Math.PI);van(238.45,72.9,Math.PI);van(204.35,62.2,0);van(207.05,62.2,0);van(209.75,62.2,0);van(222.8,72.3,Math.PI);
   const lampP=(x,z,r)=>{add(new THREE.CylinderGeometry(.08,.11,5.6,8),steel,x,2.8,z);const q=add(B(1.3,.08,.1),steel,x+Math.cos(r)*.6,5.55,z+Math.sin(r)*.6);q.rotation.y=-r;add(B(.5,.12,.3),dark,x+Math.cos(r)*1.1,5.5,z+Math.sin(r)*1.1);add(B(.4,.05,.24),lampM,x+Math.cos(r)*1.1,5.42,z+Math.sin(r)*1.1);box(x-.15,x+.15,z-.15,z+.15);};lampP(216,59.9,Math.PI/2);lampP(230,59.9,Math.PI/2);lampP(200.2,76.6,-.8);
   { const x=230.4,z=wz-1.1;add(new THREE.CylinderGeometry(.3,.3,1.2,14),toon('#c81e1a'),x,.7,z);add(new THREE.SphereGeometry(.3,14,8,0,Math.PI*2,0,Math.PI/2),toon('#c81e1a'),x,1.3,z);add(B(.32,.06,.08),dark,x,1.1,z-.29); }
@@ -2748,6 +2818,20 @@ pv.g.position.set(pv.x,pv.y,pv.z);pv.g.rotation.y=pv.h;postParts.push(pv.g);
   // a low hedge behind the building
   scene.add(G);G.updateMatrixWorld(true);bakeGroup(G);G.traverse(o=>{if(o.isMesh){o.castShadow=o.material!==asph&&o.material!==white&&o.material!==lampM;o.receiveShadow=true;}});
   postParts.push(G); }
+{ const K=new THREE.Group();K.add(vanKit.G.clone());for(const s of[-1,1])for(const t of[-1,1]){mesh(new THREE.CylinderGeometry(.31,.31,.22,14).rotateZ(Math.PI/2),vanKit.ty,s*.74,.31,t*1.12,K);mesh(new THREE.CylinderGeometry(.18,.18,.24,10).rotateZ(Math.PI/2),vanKit.grey,s*.74,.31,t*1.12,K);}bakeGroup(K);
+  fleetIM=K.children.map(o=>{const m=new THREE.InstancedMesh(o.geometry,o.material,fleet.length);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m);postParts.push(m);return m;});
+  const o=new THREE.Object3D(),b=new THREE.Object3D();o.add(b);
+  drawFleet=()=>{fleet.forEach((f,k)=>{o.position.set(f.x,f.y,f.z);o.rotation.y=f.h;b.rotation.set(f.p,0,f.r);o.updateMatrixWorld(true);for(const m of fleetIM)m.setMatrixAt(k,b.matrixWorld);});for(const m of fleetIM)m.instanceMatrix.needsUpdate=true;};drawFleet(); }
+function takeFleet(f){for(const k of['x','y','z','h','p','r','x0','y0','z0','h0','moved','cool']){const t=pv[k];pv[k]=f[k];f[k]=t;}f.cool=true;pv.body.rotation.set(pv.p,0,pv.r);pv.body.position.y=0;pv.g.position.set(pv.x,pv.y,pv.z);pv.g.rotation.y=pv.h;drawFleet();}
+function fleetPush(x,z,r){let px=0,pz=0;   // parked red trucks are solid
+  for(const f of[...fleet,pv]){if(f===pv&&trac.on&&alt===pv)continue;const dx=x+px-f.x,dz=z+pz-f.z;if(dx*dx+dz*dz>16)continue;const s=Math.sin(f.h),c=Math.cos(f.h),u=dx*s+dz*c,v=dx*c-dz*s,hl=f.hl-.1,hw=f.hw,eu=u-clamp(u,-hl,hl),ev=v-clamp(v,-hw,hw),d=Math.hypot(eu,ev);if(d>=r)continue;
+    let a,b;if(d>1e-4){a=eu/d*(r-d);b=ev/d*(r-d);}else if(hw-Math.abs(v)<hl-Math.abs(u)){a=0;b=(v<0?-1:1)*(hw-Math.abs(v)+r);}else{b=0;a=(u<0?-1:1)*(hl-Math.abs(u)+r);}
+    px+=a*s+b*c;pz+=a*c-b*s;}
+  return px||pz?[px,pz]:null;}
+function updateFleet(){for(const f of fleet){if(f.cool&&!tracTouch(f))f.cool=false;if(f.moved&&Math.hypot(car.x-f.x,car.z-f.z)>130){Object.assign(f,{x:f.x0,y:f.y0,z:f.z0,h:f.h0,p:0,r:0,moved:false,cool:true});drawFleet();}}
+  if(!running||postLocked||cityLocked||sail.b||trailer.on||trac.on||pv.cool&&tracTouch(pv))return;
+  let best=null,bd=1e9;for(const f of fleet){if(f.cool||!tracTouch(f))continue;const d=Math.hypot(f.x-car.x,f.z-car.z);if(d<bd){bd=d;best=f;}}
+  if(best){takeFleet(best);boardTractor(pv);}}
 // mail rounds: load at the docks, then a string of drops round town against the clock. No need to stop: just ease through each ring
 const MAIL_N=4,mailMMSS=t=>{t=Math.max(0,Math.ceil(t));return`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;};
 pv.newJob=()=>{const home=locs.findIndex(l=>l.kind==='mail'),left=locs.map((l,i)=>l.town&&l.kind!=='mail'?i:-1).filter(i=>i>=0),st=[];for(let k=0;k<MAIL_N;k++)st.push(left.splice(Math.floor(Math.random()*left.length),1)[0]);
@@ -3637,7 +3721,7 @@ function checkJob(dt){
   if(job.tow){checkTow();return;}
   if(job.railJob){checkRail();return;}
   if(job.mail){checkMail();return;}
-  const L=locs[job.phase==='pickup'?job.from:job.to];
+  const L=jobLoc();
   const d=Math.hypot(car.x-L.x,car.z-L.z);
   const sp=Math.hypot(car.vx,car.vz);
   if(d<6){
@@ -3781,7 +3865,7 @@ function updateCar(dt){
   let hit=0,carHit=0;
   const cx=Math.floor(car.x/10),cz=Math.floor(car.z/10);
   for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const a=obsGrid.get(gkey(cx+dx,cz+dz));if(!a)continue;
-    for(const o of a){if(o.y0!==undefined&&(car.y<o.y0||car.y>o.y1))continue;for(const off of V.cols){const px=car.x+fx*off,pz=car.z+fz*off;const ex=px-o.x,ez=pz-o.z,d=Math.hypot(ex,ez),md=o.r+.85;
+    for(const o of a){if(railed||(o.y0!==undefined&&(car.y<o.y0||car.y>o.y1)))continue;for(const off of V.cols){const px=car.x+fx*off,pz=car.z+fz*off;const ex=px-o.x,ez=pz-o.z,d=Math.hypot(ex,ez),md=o.r+.85;
       if(d<md&&d>1e-3){const nx=ex/d,nz=ez/d;car.x+=nx*(md-d);car.z+=nz*(md-d);const vn=car.vx*nx+car.vz*nz;if(vn<0){if(o.tree)shakeTree(o,-vn);hit=Math.max(hit,-vn);car.vx-=nx*vn*1.4;car.vz-=nz*vn*1.4;car.vx*=.7;car.vz*=.7;}}}}}
   for(const off of V.cols){const p=yardPush(car.x+fx*off,car.z+fz*off,.85);if(p)hit=Math.max(hit,shoveCar(p[0],p[1]));}
   if(cityLocked)for(const off of V.cols){   // the city fence: out the nearest side, however you got there
@@ -3804,7 +3888,7 @@ function updateCar(dt){
       for(const c of cityCars){const sx=Math.sin(c.h+c.yaw),sz=Math.cos(c.h+c.yaw);for(const co of[-c.half*.5,c.half*.5])bumpCar(c,px,pz,c.x+sx*co,c.z+sz*co,1.05+.85);}}}
   // bunker walls: once below ground, stay inside the shaft, tunnel and chamber
   car.bunker=false;
-  if(BK.on){const[u,v]=bunkerLocal(car.x,car.z);
+  if(BK.on&&!railed){const[u,v]=bunkerLocal(car.x,car.z);
     car.bunker=car.y<BK.Y0-.6&&u>BK.H0-1&&u<BK.C1+3&&Math.abs(v)<BK.CW+3;
     if(car.bunker){const m=1.25;let nu=u,nv=v;
       if(u<BK.C0)nv=clamp(v,-(BK.HW-m),BK.HW-m);
@@ -3813,7 +3897,7 @@ function updateCar(dt){
         car.x+=dx;car.z+=dz;const vn=car.vx*nx+car.vz*nz;if(vn<0){hit=Math.max(hit,-vn);car.vx-=nx*vn*1.3;car.vz-=nz*vn*1.3;car.vx*=.8;car.vz*=.8;}}}}
   const rr=Math.hypot(car.x,car.z);if(rr>430){car.x*=430/rr;car.z*=430/rr;car.vx*=.5;car.vz*=.5;}
   // vertical
-  const g=groundAt(car.x,car.z);
+  const g=railed?railAt(car.x,car.z).h-.02:groundAt(car.x,car.z);
   const hsp=Math.hypot(car.vx,car.vz)*.9+3,gv=clamp((g-car.lastG)/dt,-hsp,hsp);car.lastG=g;
   const prevVy=car.vy;
   car.vy-=(car.y<LAKE_Y-1.2?9:22)*dt;car.y+=car.vy*dt;   // floaty under water
@@ -3848,8 +3932,9 @@ function updateCar(dt){
     if(doorAmt<=0&&was>.05){doorV=0;thud(4);}if(rearDoor)rearDoor.rotation.y=doorAmt*1.7;}
   // body orientation from wheel contact points
   const rx=Math.cos(car.h),rz=-Math.sin(car.h);
-  const hF=groundAt(car.x+fx*V.frontZ,car.z+fz*V.frontZ),hL=groundAt(car.x-fx*V.rearZ+rx*V.rearX,car.z-fz*V.rearZ+rz*V.rearX),hR=groundAt(car.x-fx*V.rearZ-rx*V.rearX,car.z-fz*V.rearZ-rz*V.rearX);
-  let tp=-Math.atan2(hF-(hL+hR)/2,V.wb),tr=Math.atan2(hL-hR,1.4)+clamp(car.steer*fwd*.008,-.12,.12);
+  let hF=groundAt(car.x+fx*V.frontZ,car.z+fz*V.frontZ),hL=groundAt(car.x-fx*V.rearZ+rx*V.rearX,car.z-fz*V.rearZ+rz*V.rearX),hR=groundAt(car.x-fx*V.rearZ-rx*V.rearX,car.z-fz*V.rearZ-rz*V.rearX);
+  if(railed){const a=railAt(car.x+fx*2.6,car.z+fz*2.6).h,b=railAt(car.x-fx*2.6,car.z-fz*2.6).h;hF=a;hL=hR=b;}
+  let tp=-Math.atan2(hF-(hL+hR)/2,V.wb),tr=Math.atan2(hL-hR,1.4)+(railed?0:clamp(car.steer*fwd*.008,-.12,.12));
   if(car.air){tp=car.pitch+.25*dt;tr=car.roll*.98;}
   car.pitch+=(tp-car.pitch)*Math.min(1,dt*(car.air?2:14));car.roll+=(tr-car.roll)*Math.min(1,dt*(car.air?2:12));
   truck.position.set(car.x,car.y,car.z);truck.rotation.y=car.h;
@@ -3861,7 +3946,7 @@ function updateCar(dt){
   if(loose.length&&!trac.on)updateCargo(dt,jolt,car.steer*fwd*fwd*.06*(onRoad?1:1.2),car.fwdA*.5,car.air);
   // dust
   const sp=Math.hypot(car.vx,car.vz);
-  const sandy=sandAt(car.x,car.z)>.5;if(!car.air&&sp>3&&Math.random()<(onRoad?.5:sandy?.8:.25)+Math.abs(car.lat)*.15)for(const s of[-1,1])puff(car.x-fx*.9+rx*.7*s,car.y+.2,car.z-fz*.9+rz*.7*s,onRoad?1:sandy?1.1:.6,-car.vx,-car.vz,sandy?'#ead9ae':undefined);
+  const sandy=sandAt(car.x,car.z)>.5;if(!railed&&!car.air&&sp>3&&Math.random()<(onRoad?.5:sandy?.8:.25)+Math.abs(car.lat)*.15)for(const s of[-1,1])puff(car.x-fx*.9+rx*.7*s,car.y+.2,car.z-fz*.9+rz*.7*s,onRoad?1:sandy?1.1:.6,-car.vx,-car.vz,sandy?'#ead9ae':undefined);
   if(landed>4)for(let k=0;k<8;k++)puff(car.x+R(-1,1),car.y+.2,car.z+R(-1,1),1,0,0);
   for(const f of flames){f.visible=car.boosting;if(car.boosting){const t=performance.now()*.03;f.scale.set(1+Math.sin(t+f.position.x*9)*.15,1+Math.sin(t*1.3)*.15,1.1+Math.sin(t*2.1+f.position.x*5)*.45);}}
   if(car.boosting){emitFire();shake=Math.max(shake,.06);}
@@ -3911,9 +3996,10 @@ function updateCamera(dt,t){
   let back,up,ahead,lookUp;
   if(!running){if(!introDrag.on){introDrag.yaw+=introDrag.vy*dt;introDrag.vy*=Math.exp(-dt*4);}const P=innerWidth<innerHeight,a=car.h+Math.PI-INTRO.yaw+introDrag.yaw,r=P?INTRO.rP:INTRO.r,ch=INTRO.h+introDrag.pitch;camera.position.set(car.x+Math.sin(a)*r,car.y+ch,car.z+Math.cos(a)*r);introLook.set(car.x,car.y+(P?INTRO.lookP:INTRO.look),car.z);camera.lookAt(introLook);camera.fov=55;camera.updateProjectionMatrix();introFrom.copy(camera.position);placeDragHint();return;}
   if(camMode===0){back=V.cam[0]+(trailer.on?(trac.on?7:8.5):0);up=V.cam[1]+(trailer.on?(trac.on?3.2:8):0);ahead=trailer.on&&!trac.on?-4:3.5;lookUp=V.cam[2];if(sail.b){const T=BOATS[sail.b.kind];back=7+T.L*1.1;up=3.6+T.L*.36;ahead=4;lookUp=1.4;}}else if(camMode===1){back=12;up=5.5;ahead=4;lookUp=1;}else if(sail.b){back=-BOATS[sail.b.kind].L*.3;up=sail.b.kind==='steamer'?5.2:2.4;ahead=12;lookUp=1.2;}else{back=V.hood;up=1.2;ahead=12;lookUp=1.1;}
-  const tx=car.x-fx*back,tz=car.z-fz*back;
+  const sd=V.rail&&camMode<2?(camMode?6:9)/Math.hypot(car.x,car.z):0;   // the train: from the valley side, so the coaches don't hide the engine
+  const tx=car.x-fx*back-car.x*sd,tz=car.z-fz*back-car.z*sd;
   const[bu,bv]=BK.on?bunkerLocal(car.x,car.z):[0,0];   // only when actually over the shaft or tunnel, not anywhere along its line
-  const below=BK.on&&car.y<BK.Y0-.5&&(car.bunker||(bu>BK.H0-2&&bu<BK.C1+3&&Math.abs(bv)<Math.max(BK.HW,BK.CW)+1));
+  const below=BK.on&&!V.rail&&car.y<BK.Y0-.5&&(car.bunker||(bu>BK.H0-2&&bu<BK.C1+3&&Math.abs(bv)<Math.max(BK.HW,BK.CW)+1));
   let ty=below?car.y+up:Math.max(car.y+up,heightAt(tx,tz)+1.2);
   if(car.y<LAKE_Y-1.6)ty=Math.max(Math.min(ty,LAKE_Y-.5),heightAt(tx,tz)+1.2);   // dive with the truck: keep the camera under the surface
   const k=camMode===2?1:1-Math.exp(-dt*5);
@@ -3925,6 +4011,9 @@ function updateCamera(dt,t){
     let y=Math.max(camPos.y,BK.Y0+bunkerFloor(u)+.7);if(u>BK.H1-.4)y=Math.min(y,BK.Y0-1.4);camPos.y=y;}
   camLook.lerp(new THREE.Vector3(car.x+fx*ahead,car.y+lookUp,car.z+fz*ahead),camMode===2?1:1-Math.exp(-dt*9));
   camera.position.copy(camPos);
+  if(camMode!==2&&camPos.y<PC.Y+8&&inPost(camPos.x,camPos.z)){   // never inside the sorting hall: pull in towards the vehicle and look down more
+    const X0=203.2,X1=239.2,Z0=75.9,Z1=91.2,ax=car.x,az=car.z,dx=camPos.x-ax,dz=camPos.z-az,inB=camPos.x>X0&&camPos.x<X1&&camPos.z>Z0&&camPos.z<Z1;
+    if(inB){let t=0;for(const[o,d,a,b]of[[ax,dx,X0,X1],[az,dz,Z0,Z1]])if(o<=a||o>=b)t=Math.max(t,((o<=a?a:b)-o)/d);t=clamp(t,.12,1);camera.position.set(ax+dx*t,camPos.y+(1-t)*2.6,az+dz*t);}}
   if(introT<1){ // glide from the intro shot into the chase camera
     introT=Math.min(1,introT+dt/1.6);const e=introT<.5?4*introT**3:1-(-2*introT+2)**3/2;
     camera.position.lerpVectors(introFrom,camPos,e);
@@ -4259,7 +4348,7 @@ function frame(){
   for(const s of sheep){if(s.ride||s.hop||s.fly||s.run)continue;s.ph+=dt;if(s.startle){s.startle-=dt;s.g.position.y=heightAt(s.x,s.z)+Math.abs(Math.sin(s.ph*14))*.35;if(s.startle<=0)s.startle=0;}else s.g.children[1].rotation.x=Math.sin(s.ph*.8)*.3+.2;}
   for(const d of dust){if(!d.s.visible)continue;d.life+=dt;const t=d.life/d.max;if(t>=1){d.s.visible=false;continue;}d.s.position.addScaledVector(d.v,dt);d.v.multiplyScalar(.97);d.s.scale.setScalar(.6+t*3.2);d.s.material.opacity=(1-t)*.42*d.amt;}
   // marker
-  if(job){const L=locs[job.phase==='pickup'?job.from:job.to];marker.visible=!(job.trailer&&job.phase==='deliver');marker.position.set(L.x,heightAt(L.x,L.z)+.3,L.z);const col=job.phase==='pickup'?0xf1c453:0xe0703f;marker.userData.ring.material.color.setHex(col);marker.userData.beam.material.color.setHex(col);
+  if(job){const L=jobLoc();marker.visible=!(job.trailer&&job.phase==='deliver');marker.position.set(L.x,heightAt(L.x,L.z)+.3,L.z);const col=job.phase==='pickup'?0xf1c453:0xe0703f;marker.userData.ring.material.color.setHex(col);marker.userData.beam.material.color.setHex(col);
     marker.userData.ring.scale.setScalar(1+Math.sin(elapsed*3)*.04);marker.userData.beam.material.opacity=.13+Math.sin(elapsed*2)*.04;}else marker.visible=false;
   // sun follows
   updateDayCycle(dt);
@@ -4271,7 +4360,7 @@ function frame(){
     const m=Math.floor(playTime/60),s=Math.floor(playTime%60);$('timer').textContent=`${m}:${s<10?'0':''}${s}`;
     const rider=paxCompassTarget();   // a passenger in the back with somewhere to go beats the errand
     { const col=rider?rider.c.dress:'#e0703f';if(arrPath.dataset.col!==col){arrPath.setAttribute('fill',col);arrPath.dataset.col=col;} }
-    if(rider||job){const L=rider?locs[rider.dest]:locs[job.phase==='pickup'?job.from:job.to];camera.getWorldDirection(camDir);const cy=Math.atan2(camDir.x,camDir.z),ty=Math.atan2(L.x-car.x,L.z-car.z);
+    if(rider||job){const L=rider?locs[rider.dest]:jobLoc();camera.getWorldDirection(camDir);const cy=Math.atan2(camDir.x,camDir.z),ty=Math.atan2(L.x-car.x,L.z-car.z);
       $('arrSvg').style.transform=`rotate(${-(ty-cy)*180/Math.PI}deg)`;$('dist').textContent=Math.round(Math.hypot(L.x-car.x,L.z-car.z))+' m';$('compass').style.opacity=1;}else $('compass').style.opacity=.3;
   }
   updateFish(dt,performance.now()/1000);
@@ -4426,7 +4515,7 @@ function lockRail(){
   drawRailSign();document.fonts.ready.then(()=>drawRailSign());
 }
 function unlockRail(){if(!railLocked)return;railLocked=false;for(const[m,mat] of rGrayed)m.material=mat;rGrayed.length=0;if(railGate){scene.remove(railGate);railGate=null;}$('cityLock').classList.remove('on');rv.cool=true;
-  let tries=0;const show=()=>{const d=$('lvBanner');if(d.style.opacity==='1'&&tries++<5){setTimeout(show,4800);return;}d.innerHTML='<b><i class="ph-fill ph-train-regional"></i> The railway yard is open!</b><span>Find the level crossing near the Vineyard, and touch the yellow truck to drive it</span>';d.style.opacity=1;setTimeout(()=>d.style.opacity=0,4500);bunkerSnd('mega');};show();}
+  let tries=0;const show=()=>{const d=$('lvBanner');if(d.style.opacity==='1'&&tries++<5){setTimeout(show,4800);return;}d.innerHTML='<b><i class="ph-fill ph-train-regional"></i> The railway yard is open!</b><span>Find the level crossing near the Vineyard, and touch the red train to drive it</span>';d.style.opacity=1;setTimeout(()=>d.style.opacity=0,4500);bunkerSnd('mega');};show();}
 function hillErrandDone(){if(!railLocked)return;hillDone++;try{localStorage.setItem('sunfield-hill-errands',hillDone);}catch(e){}drawRailSign();if(hillDone>=HILL_NEED)setTimeout(unlockRail,3100);}
 if(railLocked)lockRail();
 
@@ -4444,7 +4533,7 @@ function lockPost(){
   drawPostSign();document.fonts.ready.then(()=>drawPostSign());
 }
 function unlockPost(){if(!postLocked)return;postLocked=false;for(const[m,mat] of pGrayed)m.material=mat;pGrayed.length=0;if(postGate){scene.remove(postGate);postGate=null;}const k=cityBoxes.indexOf(postBox);if(k>=0)cityBoxes.splice(k,1);$('cityLock').classList.remove('on');pv.cool=true;
-  let tries=0;const show=()=>{const d=$('lvBanner');if(d.style.opacity==='1'&&tries++<5){setTimeout(show,4800);return;}d.innerHTML='<b><i class="ph-fill ph-mailbox"></i> The Postal Center is open!</b><span>It’s on the main avenue past City Hall. Touch the red truck facing the docks, in the yellow bay, to drive it</span>';d.style.opacity=1;setTimeout(()=>d.style.opacity=0,4500);bunkerSnd('mega');};show();}
+  let tries=0;const show=()=>{const d=$('lvBanner');if(d.style.opacity==='1'&&tries++<5){setTimeout(show,4800);return;}d.innerHTML='<b><i class="ph-fill ph-mailbox"></i> The Postal Center is open!</b><span>It’s on the main avenue past City Hall. Touch any of the red trucks to drive it</span>';d.style.opacity=1;setTimeout(()=>d.style.opacity=0,4500);bunkerSnd('mega');};show();}
 function postErrandDone(){if(!postLocked)return;postDone++;try{localStorage.setItem('sunfield-post-errands',postDone);}catch(e){}drawPostSign();if(postDone>=POST_NEED)setTimeout(unlockPost,3100);}
 if(postLocked)lockPost();
 $('boatExit').addEventListener('pointerdown',e=>e.stopPropagation());$('boatExit').addEventListener('click',e=>{if(sail.b)leaveBoat();else leaveTractor();e.currentTarget.blur();});

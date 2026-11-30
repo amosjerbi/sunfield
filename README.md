@@ -79,8 +79,8 @@ A big red barn you can drive into, with a silo, a machinery yard and a corn patc
 
 A single-track line runs all the way round the valley, over three stone viaducts. Its workshop yard, with a level crossing, engine shed and signal box, is near the Vineyard. The yard is gray and gated until you've finished 5 hill errands (anything to or from the Little Chapel, Shepherd's Hut, Hilltop Lookout, Woodcutter's Camp or Lakeside Cottage).
 
-- Touch the yellow rail truck with your truck to drive it. R (D-pad down) puts you back
-- Line up on the track and it drops onto the rails: fast, self-steering, and the only way over the viaducts. Slow down and hold left or right to come off
+- Touch the red engine with your truck to drive the train: a diesel shunter with two coaches and a boxcar. R (D-pad down) puts you back
+- It stays on the rails: fast, self-steering, and the only way over the viaducts
 - Railway jobs: take sleepers, signal lamps and spare parts to five halts round the line
 - Narrow service roads run beside the track on both sides of the yard
 
@@ -88,7 +88,7 @@ A single-track line runs all the way round the valley, over three stone viaducts
 
 A sorting warehouse with loading docks and mail cages, on the main avenue past City Hall. It opens after 5 city errands.
 
-- Touch the little red post truck in the yellow bay, facing the docks, to drive it. **R** (D-pad down) puts you back in the truck
+- Touch any of the little red post trucks to drive it. **R** (D-pad down) puts you back in the truck
 - It is small and quick: it accelerates, brakes and turns harder than your truck on city streets
 - Mail rounds: load at the docks, then ease through four drops around town. Finish before the clock runs out for a bonus
 
