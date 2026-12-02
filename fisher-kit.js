@@ -280,11 +280,10 @@ window.defineFisherKit = function (THREE) {
 
       _buildMaterials() {
         const toonGrad = createVinylToonGradientMap();
-        const makeVinyl = (hex, shininess = 40) =>
+        const makeVinyl = (hex) =>
           new THREE.MeshToonMaterial({
             color: hex,
-            gradientMap: toonGrad,
-            shininess
+            gradientMap: toonGrad
           });
 
         this.mats = {

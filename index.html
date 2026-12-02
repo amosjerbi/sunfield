@@ -2478,7 +2478,7 @@ function depotPush(x,z,r){const[u,v]=dL(x,z);if(u<-24||u>24||v<-24||v>29)return 
   for(const b of depotLocked?[...dBoxes,{u0:DP.A0+1,u1:19.6,v0:-20.6,v1:25.6}]:dBoxes){const cu=u+du,cv=v+dv,eu=cu-clamp(cu,b.u0,b.u1),ev=cv-clamp(cv,b.v0,b.v1),d=Math.hypot(eu,ev);if(d>=r)continue;
     if(d>1e-4){du+=eu/d*(r-d);dv+=ev/d*(r-d);}else{const p=cu-b.u0,c=b.u1-cu,e=cv-b.v0,f=b.v1-cv,m=Math.min(p,c,e,f);if(m===p)du-=p+r;else if(m===c)du+=c+r;else if(m===e)dv-=e+r;else dv+=f+r;}}
   return du||dv?[du*DP.c+dv*DP.s,du*DP.s-dv*DP.c]:null;}
-const yardPush=(x,z,r)=>{if(V.rail)return null;let p=trainPush(x,z,r)||marinaPush(x,z,r)||depotPush(x,z,r)||railPush(x,z,r);if(Math.abs(car.y-heightAt(x,z))<3||!p){const q=fleetPush(x+(p?p[0]:0),z+(p?p[1]:0),r);if(q)p=p?[p[0]+q[0],p[1]+q[1]]:q;}if(!p&&trac.on&&!sail.b&&!(trac.ghost&&alt===pv)){const s=trac.saved;   // the truck you left behind
+const yardPush=(x,z,r)=>{if(V.rail)return null;let p=trainPush(x,z,r)||marinaPush(x,z,r)||depotPush(x,z,r)||railPush(x,z,r);if(Math.abs(car.y-heightAt(x,z))<3||!p){const q=fleetPush(x+(p?p[0]:0),z+(p?p[1]:0),r);if(q)p=p?[p[0]+q[0],p[1]+q[1]]:q;}if(!p&&trac.on&&!sail.b&&!trac.ghost){const s=trac.saved;   // the truck you left behind
     for(const o of s.V.cols){const ex=x-s.car.x-Math.sin(s.car.h)*o,ez=z-s.car.z-Math.cos(s.car.h)*o,d=Math.hypot(ex,ez),m=r+.85;if(d<m&&d>.01&&Math.abs(car.y-s.car.y)<3)return[ex/d*(m-d),ez/d*(m-d)];}}
   return p;};
 // ---------- the tractor: touch it with the truck and you're driving it; R (D-pad down) puts you back in the truck ----------
@@ -2486,7 +2486,7 @@ let alt=null;   // the borrowed vehicle you're in (the tractor, the train or the
 const tracTouch=v=>Math.abs(car.y-v.y)<3&&truckPts().some(([x,z])=>{const dx=x-v.x,dz=z-v.z,s=Math.sin(v.h),c=Math.cos(v.h);return Math.hypot(Math.max(0,Math.abs(dx*s+dz*c)-v.hl),Math.max(0,Math.abs(dx*c-dz*s)-v.hw))<1.25;});
 function boardTractor(v=trac){
   for(const f of flames)f.visible=false;
-  trac.saved={car:{x:car.x,y:car.y,z:car.z,h:car.h,lastG:car.lastG,pitch:car.pitch,roll:car.roll},V,wheels,frontPivots,flames,rearDoor,truck,body,job};trac.on=true;trac.ghost=v===pv;for(const f of fleet)f.cool=true;alt=v;if(v.rail!==undefined){v.rail=1;const q=railAt(car.x,car.z);   // the truck waits clear of the line
+  trac.saved={car:{x:car.x,y:car.y,z:car.z,h:car.h,lastG:car.lastG,pitch:car.pitch,roll:car.roll},V,wheels,frontPivots,flames,rearDoor,truck,body,job};trac.on=true;trac.ghost=true;for(const f of fleet)f.cool=true;alt=v;if(v.rail!==undefined){v.rail=1;const q=railAt(car.x,car.z);   // the truck waits clear of the line
     if(Math.abs(q.d)<5&&Math.abs(car.y-q.h)<2){const k=((q.d<0?-5:5)-q.d)/Math.hypot(car.x,car.z),s=trac.saved.car;s.x+=car.x*k;s.z+=car.z*k;s.y=s.lastG=groundAt2(s.x,s.z);truck.position.set(s.x,s.y,s.z);}}
   V=v.V;wheels=V.wheels;frontPivots=V.front;flames=V.flames;rearDoor=null;truck=v.g;body=v.body;ensureLamps();
   Object.assign(car,{x:v.x,y:v.y,z:v.z,h:v.h,lastG:v.y,vx:0,vz:0,vy:0,fwd:0,steer:0,air:false,boosting:false,pitch:0,roll:0});
@@ -2504,7 +2504,7 @@ function updateTractor(){
   for(const v of[trac,rv,pv]){
     if(v.cool){if(!tracTouch(v))v.cool=false;}
     else if(running&&!(v===pv?postLocked||cityLocked:v===rv?railLocked:depotLocked)&&!sail.b&&!trailer.on&&tracTouch(v)){boardTractor(v);return;}
-    if(v.moved&&Math.hypot(car.x-v.x,car.z-v.z)>130){Object.assign(v,{x:v.x0,z:v.z0,h:v.h0,y:v.y0,moved:false,cool:true});v.g.position.set(v.x,v.y,v.z);v.g.rotation.y=v.h;v.body.rotation.set(0,0,0);v.body.position.y=0;if(v===rv)rv.trail();}}   // out of sight: back home
+    if(v.moved&&Math.hypot(car.x-v.x,car.z-v.z)>130){Object.assign(v,{x:v.x0,z:v.z0,h:v.h0,y:v.y0,p:0,r:0,moved:false,cool:true});v.g.position.set(v.x,v.y,v.z);v.g.rotation.y=v.h;v.body.rotation.set(0,0,0);v.body.position.y=0;if(v===rv)rv.trail();}}   // out of sight: back home
 }
 // towing: bring a machine from one place to another
 function newTow(first){const depot=locs.findIndex(l=>l.kind==='depot'),stops=locs.map((l,i)=>l.town||l.marina||l.beach||l.bay||closedLoc(l)?-1:i).filter(i=>i>=0);let from=depot,to;
