@@ -58,6 +58,9 @@
   #stats{left:20px;bottom:100px;font-weight:600;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45),0 1px 1px rgba(0,0,0,.35)}
   #stats .big{font-size:26px;line-height:1}
   #stats .small{font-size:14px;opacity:.95;margin-top:2px}
+  #frogs{display:none;vertical-align:middle;margin-left:14px;white-space:nowrap}#frogs.on{display:inline-block}
+  #frogs svg{width:20px;height:16px;vertical-align:-3px;margin-right:4px;color:#9be46a;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+  #boostBar.frog{animation:frogPulse .5s ease-out}@keyframes frogPulse{0%{filter:brightness(1.8) drop-shadow(0 0 6px #8fe05a)}100%{filter:none}}
   #compass{top:16px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
   #arrow{width:46px;height:46px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);display:grid;place-items:center;box-shadow:3px 3px 0 rgba(43,36,32,.85)}
   #arrow svg{transition:transform .08s linear}
@@ -190,7 +193,7 @@
 <div id="lvBanner"></div>
 <div id="cityLock" role="status"></div>
 <div id="boatCard" role="status"><i id="boatIcon" class="ph-fill ph-sailboat"></i> <b id="boatName"></b><button id="boatExit">Back to the truck <kbd>R</kbd></button></div>
-<div id="stats" class="hud"><div class="small" id="tod"><i class="ph-fill ph-sun-horizon"></i> 7:25</div><div class="small" id="flock" title="Sheep in the truck"><svg viewBox="0 0 20 16" aria-hidden="true"><g fill="currentColor"><circle cx="6" cy="7" r="3.4"/><circle cx="10" cy="5.6" r="3.6"/><circle cx="13.6" cy="7.4" r="3.2"/><circle cx="9.4" cy="9.2" r="3.4"/><rect x="6" y="10" width="1.8" height="5" rx=".9"/><rect x="12" y="10" width="1.8" height="5" rx=".9"/></g><ellipse cx="3.4" cy="6.4" rx="2.6" ry="2.2" fill="#3a302b"/><ellipse cx="2.6" cy="4.3" rx="1.2" ry=".7" fill="#3a302b" transform="rotate(-25 2.6 4.3)"/></svg><span id="flockN">0/3</span></div><div class="small" id="pax" title="Passengers in the back"><i class="ph-fill ph-person-simple"></i><span id="paxN">0/2</span></div><div class="small townOnly" id="wanted" title="Wanted level"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i></div><div class="small" id="paxTo"></div></div>
+<div id="stats" class="hud"><div class="small" id="tod"><i class="ph-fill ph-sun-horizon"></i> 7:25</div><div class="small" id="flock" title="Sheep in the truck"><svg viewBox="0 0 20 16" aria-hidden="true"><g fill="currentColor"><circle cx="6" cy="7" r="3.4"/><circle cx="10" cy="5.6" r="3.6"/><circle cx="13.6" cy="7.4" r="3.2"/><circle cx="9.4" cy="9.2" r="3.4"/><rect x="6" y="10" width="1.8" height="5" rx=".9"/><rect x="12" y="10" width="1.8" height="5" rx=".9"/></g><ellipse cx="3.4" cy="6.4" rx="2.6" ry="2.2" fill="#3a302b"/><ellipse cx="2.6" cy="4.3" rx="1.2" ry=".7" fill="#3a302b" transform="rotate(-25 2.6 4.3)"/></svg><span id="flockN">0/3</span></div><div class="small" id="frogs" title="Frogs scooped up"><svg viewBox="0 0 20 16" aria-hidden="true"><g fill="currentColor"><ellipse cx="10" cy="10" rx="7" ry="4.6"/><circle cx="6.4" cy="5.2" r="2.6"/><circle cx="13.6" cy="5.2" r="2.6"/><ellipse cx="3.4" cy="13.4" rx="3" ry="1.4"/><ellipse cx="16.6" cy="13.4" rx="3" ry="1.4"/></g><circle cx="6.4" cy="4.8" r="1.1" fill="#3a302b"/><circle cx="13.6" cy="4.8" r="1.1" fill="#3a302b"/></svg><span id="frogN">0</span></div><div class="small" id="pax" title="Passengers in the back"><i class="ph-fill ph-person-simple"></i><span id="paxN">0/2</span></div><div class="small townOnly" id="wanted" title="Wanted level"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i></div><div class="small" id="paxTo"></div></div>
 <div id="compass" class="hud"><div id="arrow"><svg id="arrSvg" width="26" height="26" viewBox="0 0 26 26"><path d="M13 2 L22 22 L13 17 L4 22 Z" fill="#e0703f" stroke="#2b2420" stroke-width="2.4" stroke-linejoin="round"/></svg></div><div id="dist">0 m</div></div>
 <div id="speed" class="hud"><span class="n" id="spd">0</span> <span class="u">km/h</span><div id="boostRow"><i class="ph-fill ph-fire boostIc"></i><div id="boostBar"><div class="seg"><i></i></div><div class="seg"><i></i></div><div class="seg"><i></i></div></div></div></div>
 <div id="toast" class="hud card"></div>
@@ -220,10 +223,10 @@
     <p>Pick up loads around the valley and deliver them. Take the bumps gently or your cargo ends up on the road.</p>
     <p><kbd>W A S D</kbd> / arrows drive · <kbd>Space</kbd> handbrake · <kbd>Shift</kbd> fire boost · <kbd>H</kbd> horn · <kbd>C</kbd> camera · <kbd>T</kbd> time of day · <kbd>Y</kbd> weather · <kbd>R</kbd> back to road · <kbd>Esc</kbd> show / hide your errand</p>
     <p><i class="ph-fill ph-person-simple"></i> Villagers wait at the stops with a little sign saying where they're going. Roll up slowly and they hop in the back (two at a time), then follow the compass (it turns their colour) to their place: drop them off to get paid and fill every gas tank. Big bumps bounce them out, and they don't like being bowled over!</p>
-    <p><i class="ph-fill ph-sailboat"></i> At the marina, touch a boat with your truck to take the helm and roam the lake. Same driving keys; <kbd>R</kbd> (D-pad down) puts you back in the truck.</p>
+    <p><i class="ph-fill ph-sailboat"></i> At the marina, touch a boat with your truck to take the helm and roam the lake. Sail close to the frogs on the big lily pads and they leap aboard, topping up your boost. Same driving keys; <kbd>R</kbd> (D-pad down) puts you back in the truck.</p>
     <p><i class="ph-fill ph-tractor"></i> At the Machinery Depot, touch the tractor with your truck to drive it. It's slow and heavy, but it shrugs off grass, sand and hills, and tows farm machines. <kbd>R</kbd> (D-pad down) puts you back in the truck.</p>
     <p><i class="ph-fill ph-train-regional"></i> At the Railway Workshop, touch the red engine with your truck to drive the train. It’s fast, steers itself, and is the only way over the viaducts.</p>
-    <p><i class="ph-fill ph-mailbox"></i> At the Postal Center in the city, touch any of the little red post trucks to drive it: small, quick and sharp on its wheels. Load at the docks, then ease through four drops before the clock runs out.</p>
+    <p><i class="ph-fill ph-mailbox"></i> At the Postal Center in the city, touch any of the little red post trucks to drive it: small, quick and sharp on its wheels. Load five envelopes at the docks, then post them to the houses in town: look for the spinning envelope over the door and ease through the ring on the street outside, before the clock runs out.</p>
     <p class="townOnly"><i class="ph-fill ph-siren"></i> Everyone else just out for a walk gets scooped into the back if you drive into them, and each one is a wanted star (up to five). Police cars that touch you rescue a rider. Drive into the lake with riders aboard and the police give up, your riders swim for the shore, and your boost fills right up (no riders? dive fully under to lose them).</p>
     <p><i class="ph-fill ph-game-controller"></i> Controller: <kbd>Left stick</kbd> steer · <kbd>RT</kbd>/<kbd>A</kbd> gas · <kbd>LT</kbd>/<kbd>B</kbd> brake · <kbd>X</kbd> handbrake · <kbd>RB</kbd> boost · <kbd>Y</kbd> horn · <kbd>D-pad <i class="ph-fill ph-arrow-up"></i></kbd> camera · <kbd>D-pad <i class="ph-fill ph-arrow-down"></i></kbd> back to road · <kbd>Select</kbd> time of day · <kbd>Start</kbd> pause</p>
     <div class="boostInfo">
@@ -1126,6 +1129,7 @@ function buildCar(kind,col){
 }
 // ---------- downtown: streets, crosswalks, buildings, traffic lights, traffic and pedestrians ----------
 const cityBoxes=[];      // solid building footprints (axis-aligned) the truck can't drive through
+const cityHomes=[];      // homes (not shops) whose front faces a street: where the post truck drops envelopes. x,z on the street, dx,dz at the door
 const reflSrc=[];   // lights that leave a glowing streak on the road when it's wet at night
 const cityGlow=[];       // [material, strength]: windows, street lamps and car lights that light up after dark
 const signals=[];        // one traffic signal controller per intersection
@@ -1280,6 +1284,7 @@ const crng=mulberry(31337),CR=(a,b)=>a+(b-a)*crng(),cpick=a=>a[Math.floor(crng()
         house({cx,cz,w,d,ry:nz>0?0:Math.PI,floors,shop,wall,roof:cpick(ROOFS)});
         cityBoxes.push({x0:cx-w/2-.15,x1:cx+w/2+.15,z0:cz-d/2-.15,z1:cz+d/2+.15});
         const fz=nz>0?zb:za;
+        if(!shop&&streetFacing(cx+nz*w/4,fz+nz*(SW+1)))cityHomes.push({x:cx+nz*w/4,z:fz+nz*(SW+1.7),dx:cx+nz*w/4,dz:cz+nz*(d/2+.25),y:Y,nz});
         if(shop&&crng()<.45)vending(cx+(crng()<.5?-1:1)*(w/2-.9),fz+nz*.55,nz>0?0:Math.PI);
         if(!shop&&setback>1){HM.identity();const ww=w+gap*2-.2;part(B(ww*.36,1.05,.22),blockM,cx-ww*.32,Y+.53,fz-nz*.15);part(B(ww*.36,1.05,.22),blockM,cx+ww*.32,Y+.53,fz-nz*.15);   // low block wall with a gap for the gate
           cityBoxes.push({x0:cx-ww/2,x1:cx-ww*.14,z0:fz-nz*.15-.11,z1:fz-nz*.15+.11});cityBoxes.push({x0:cx+ww*.14,x1:cx+ww/2,z0:fz-nz*.15-.11,z1:fz-nz*.15+.11});}
@@ -1359,8 +1364,8 @@ const crng=mulberry(31337),CR=(a,b)=>a+(b-a)*crng(),cpick=a=>a[Math.floor(crng()
       fill(x0,px0-.3,z0,z1);fill(px1+.3,x1,z0,z1);fill(px0,px1,z0,z1-pd-.3);
       continue;}
     if(ci===1&&ri===4){   // the Postal Center's lot: the houses drawn for it are taken away again, so the rest of town stays put
-      const n=scene.children.length,cb=cityBoxes.length,had=new Map([...buckets].map(([m,l])=>[m,l.length]));fill(x0,x1,z0,z1,outer);
-      for(const[m,l] of[...buckets]){if(had.has(m))l.length=had.get(m);else buckets.delete(m);}cityBoxes.length=cb;for(const o of scene.children.slice(n))scene.remove(o);
+      const n=scene.children.length,cb=cityBoxes.length,ch=cityHomes.length,had=new Map([...buckets].map(([m,l])=>[m,l.length]));fill(x0,x1,z0,z1,outer);
+      for(const[m,l] of[...buckets]){if(had.has(m))l.length=had.get(m);else buckets.delete(m);}cityBoxes.length=cb;cityHomes.length=ch;for(const o of scene.children.slice(n))scene.remove(o);
       for(const a of obsGrid.values())for(let k=a.length-1;k>=0;k--)if(inPost(a[k].x,a[k].z,.6)&&(a[k].tree||a[k].r>.5))a.splice(k,1);
       continue;}
     fill(x0,x1,z0,z1,outer);
@@ -2195,7 +2200,7 @@ function hullGeo(L,W,H,bow=.35){const n=18,ring=[],p=[],ix=[];
 function makeBoat(kind,col='#e07a2f'){const g=new THREE.Group(),hm=toon(col,{side:THREE.DoubleSide}),white=toon('#f1efe6'),wood=toon('#a5734c'),dark=toon('#2f3338'),glass=toon('#4f7f8c'),brass=toon('#c9a13b');
   if(kind==='sail'){mesh(hullGeo(6.4,2,.95),hm,0,-.35,0,g);mesh(B(1.5,.06,4),wood,0,.58,-.5,g);mesh(B(1,.42,1.9),white,0,.78,-.2,g);for(const s of[-1,1])mesh(B(.03,.18,1.3),glass,s*.51,.82,-.2,g);
     mesh(new THREE.CylinderGeometry(.06,.08,7.4,8),white,0,4.2,.55,g);mesh(new THREE.CylinderGeometry(.045,.045,2.9,6).rotateX(Math.PI/2),wood,0,1.35,-1,g);
-    const sail=toon('#cfe4e2',{side:THREE.DoubleSide}),cloth=(a,b,c,bulge)=>{const p=[],n=7;const P=(i,j)=>{const s=i/n,t=j/n,q=[0,1,2].map(k=>a[k]*(1-s-t)+b[k]*s+c[k]*t);q[0]+=bulge*27*s*t*(1-s-t);return q;};
+    const sail=toon('#ffffff',{emissive:'#8a8a86',side:THREE.DoubleSide}),cloth=(a,b,c,bulge)=>{const p=[],n=7;const P=(i,j)=>{const s=i/n,t=j/n,q=[0,1,2].map(k=>a[k]*(1-s-t)+b[k]*s+c[k]*t);q[0]+=bulge*27*s*t*(1-s-t);return q;};
       for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){p.push(...P(i,j),...P(i+1,j),...P(i,j+1));if(i+j<n-1)p.push(...P(i+1,j),...P(i+1,j+1),...P(i,j+1));}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q.computeVertexNormals();mesh(q,sail,0,0,0,g);};
     cloth([0,1.5,.45],[0,1.5,-2.35],[0,7.6,.5],.4);cloth([0,1.1,3],[0,1.25,.75],[0,7.1,.62],.3);}
   else if(kind==='steamer'){mesh(hullGeo(15,4.6,2.1,.7),toon('#30343c',{side:THREE.DoubleSide}),0,-.8,0,g);mesh(B(4.1,.1,10),white,0,1.22,-1.2,g);mesh(B(3.1,1.3,8),white,0,1.9,-1.2,g);mesh(B(2.4,1.1,3.2),white,0,3.05,.6,g);
@@ -2339,6 +2344,42 @@ function updateBoats(dt){
   if(running&&!marinaLocked){for(const b of mBoats)if(b!==sail.cool&&truckTouches(b)){boardBoat(b);return;}}
   for(const b of mBoats)if(b.moved&&b!==sail.cool&&Math.hypot(car.x-b.x,car.z-b.z)>130){b.x=b.x0;b.z=b.z0;b.h=b.h0;b.moved=false;sail.cool=b;}   // out of sight: someone brings it back to its mooring
 }
+
+// ---------- frogs on lily pads out on the lake: sail close and they leap into the boat, topping up the boost ----------
+const FROG_BOOST=.35,FROG_BACK=45;   // a third of a tank each; back on its pad 45 s later, once you're away
+const frogs=[];let frogsCaught=0;
+{ const frog=new THREE.Group(),green=toon('#6cbf3c',{emissive:'#1d3a0c'}),dk=toon('#4e9a2c'),belly=toon('#ece6a6'),blk=toon('#1d1f1c'),wht=toon('#fbf8ee');
+  const sph=(r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=mesh(new THREE.SphereGeometry(r,14,10),m,x,y,z,frog);o.scale.set(sx,sy,sz);return o;};
+  sph(.32,green,0,.22,0,1,.64,1.15);sph(.27,belly,0,.17,.07,.92,.46,1.02);
+  for(const s of[-1,1]){sph(.12,green,s*.15,.4,.2);sph(.075,wht,s*.165,.43,.27);sph(.045,blk,s*.175,.44,.31);
+    sph(.15,dk,s*.27,.13,-.13,1,.6,1.7);sph(.07,dk,s*.33,.03,.08,1.2,.5,1.8);mesh(B(.06,.18,.06),dk,s*.17,.09,.25,frog);}
+  mesh(B(.24,.016,.02),blk,0,.27,.355,frog);bakeGroup(frog);
+  const padM=toon('#4f8a34',{emissive:'#0f2a0a'}),padL=toon('#68a246'),pink=toon('#f2a6c2',{emissive:'#4a2030'}),yel=toon('#f1c453');
+  const padGeo=new THREE.CylinderGeometry(1.2,1.2,.06,26,1,false,.35,Math.PI*2-.7),smallGeo=new THREE.CylinderGeometry(.6,.6,.05,18,1,false,.4,Math.PI*2-.8);
+  const rnd=mulberry(4242),onLake=(x,z)=>heightAt(x,z)<LAKE_Y-1.7&&!inMarina(x,z,8)&&piers.every(p=>{const dx=x-p.x,dz=z-p.z,u=clamp(dx*p.dx+dz*p.dz,0,p.L);return Math.hypot(dx-p.dx*u,dz-p.dz*u)>9;});
+  for(let tries=0;tries<900&&frogs.length<16;tries++){const a=rnd()*Math.PI*2,r=12+rnd()*(LAKE_R+8),x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(!onLake(x,z)||frogs.some(f=>Math.hypot(f.x-x,f.z-z)<15))continue;
+    const pad=new THREE.Group();pad.position.set(x,LAKE_Y+.04,z);pad.rotation.y=rnd()*6.28;mesh(padGeo,padM,0,0,0,pad);mesh(new THREE.CylinderGeometry(1.05,1.05,.02,26,1,false,.4,Math.PI*2-.8),padL,0,.035,0,pad);
+    for(let k=0;k<2;k++){const b=rnd()*6.28,q=1.7+rnd()*.6,m=mesh(smallGeo,padM,Math.cos(b)*q,-.01,Math.sin(b)*q,pad);m.rotation.y=rnd()*6.28;}
+    if(rnd()<.5){const b=rnd()*6.28;for(let k=0;k<6;k++){const pt=mesh(new THREE.ConeGeometry(.08,.3,5),pink,Math.cos(b)*1.9+Math.cos(k)*.08,.12,Math.sin(b)*1.9+Math.sin(k)*.08,pad);pt.rotation.set(Math.sin(k)*.6,0,Math.cos(k)*.6);}mesh(new THREE.SphereGeometry(.07,8,6),yel,Math.cos(b)*1.9,.16,Math.sin(b)*1.9,pad);}
+    bakeGroup(pad);scene.add(pad);
+    const g=frog.clone();g.position.set(x,LAKE_Y+.07,z);g.rotation.y=rnd()*6.28;scene.add(g);
+    frogs.push({g,pad,x,z,h:g.rotation.y,state:'sit',t:0,hop:1+rnd()*4,ph:rnd()*6});} }
+function croak(){if(!ac||muted)return;const t=ac.currentTime,f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1100;f.connect(master);
+  for(let k=0;k<2;k++){const o=ac.createOscillator(),g=ac.createGain(),a=t+k*.17;o.type='sawtooth';o.frequency.setValueAtTime(170-k*25,a);o.frequency.exponentialRampToValueAtTime(105-k*15,a+.11);
+    g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.09,a+.015);g.gain.exponentialRampToValueAtTime(.0001,a+.12);o.connect(g).connect(f);o.start(a);o.stop(a+.14);}}
+function updateFrogs(dt){const b=sail.b,el=$('frogs');if(el.classList.contains('on')!==!!b)el.classList.toggle('on',!!b);
+  for(const f of frogs){f.t+=dt;const g=f.g;
+    if(f.state==='sit'){f.hop-=dt;const breathe=1+Math.sin(elapsed*3+f.ph)*.04;g.scale.set(1,breathe,1);
+      if(f.hop<0){f.hop=2.5+Math.random()*5;f.hopT=0;f.h+=(Math.random()-.5)*2.2;}
+      if(f.hopT!==undefined&&f.hopT<.35){f.hopT+=dt;g.position.y=LAKE_Y+.07+Math.sin(Math.min(1,f.hopT/.35)*Math.PI)*.35;g.rotation.y+=angDiff(f.h,g.rotation.y)*Math.min(1,dt*10);}else g.position.y=LAKE_Y+.07;
+      if(b&&running&&boatHits(b,f.x,f.z,1.6)){f.state='leap';f.t=0;g.scale.set(1,1,1);croak();for(let k=0;k<5;k++)puff(f.x,LAKE_Y+.1,f.z,.8,0,0,'#e6f6f6');}}
+    else if(f.state==='leap'){const T=b||{x:car.x,z:car.z},u=Math.min(1,f.t/.45),tx=T.x,tz=T.z;
+      g.position.set(lerp(f.x,tx,u),lerp(LAKE_Y+.07,LAKE_Y+1.3,u)+Math.sin(u*Math.PI)*2.2,lerp(f.z,tz,u));g.rotation.y=Math.atan2(tx-f.x,tz-f.z);g.rotation.x=-Math.sin(u*Math.PI)*.6;
+      if(u>=1){f.state='gone';f.t=0;g.visible=false;g.rotation.x=0;frogsCaught++;$('frogN').textContent=frogsCaught;boost=Math.min(boostMax(),boost+FROG_BOOST);padRumble(.25,.2,80);
+        if(ac){const t=ac.currentTime,o=ac.createOscillator(),q=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(1040,t+.1);q.gain.setValueAtTime(.06,t);q.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(q).connect(master);o.start(t);o.stop(t+.18);}
+        const bb=$('boostBar');bb.classList.remove('frog');void bb.offsetWidth;bb.classList.add('frog');}}
+    else if(f.t>FROG_BACK&&Math.hypot(car.x-f.x,car.z-f.z)>30){f.state='sit';f.t=0;g.visible=true;g.position.set(f.x,LAKE_Y+.07,f.z);}}}
 
 // water trail: a churned foam lane behind the stern and two arms spreading from the bow, fading over a few seconds
 const wake=(()=>{
@@ -2684,7 +2725,7 @@ const rv=(()=>{const g=new THREE.Group(),body=new THREE.Group(),model=new THREE.
 rv.g.position.set(rv.x,rv.y,rv.z);rv.g.rotation.y=rv.h;rv.trail();railParts.push(rv.g,...rv.cars.map(c=>c.g));
 // the workshop stop, as seen from the train: on the line at the level crossing
 const railSpot=(()=>{const L=locs.find(l=>l.kind==='rail'),[x,z]=railPt(RL.A/(Math.PI*2)*RL.N-RL.RV/(RL.r[Math.round(RL.A/(Math.PI*2)*RL.N)]*Math.PI*2/RL.N));return{...L,x,z};})();
-const jobLoc=()=>{const L=locs[job.phase==='pickup'?job.from:job.to];return job.railJob&&L.kind==='rail'?railSpot:L;};
+const jobLoc=()=>{if(job.mail&&job.phase!=='pickup')return job.homes[job.k];const L=locs[job.phase==='pickup'?job.from:job.to];return job.railJob&&L.kind==='rail'?railSpot:L;};
 // the parked train is solid
 function trainPush(x,z,r){if(trac.on&&alt===rv)return null;let px=0,pz=0;for(const o of[rv,...rv.cars]){const dx=x+px-o.x,dz=z+pz-o.z;if(dx*dx+dz*dz>64||Math.abs(car.y-o.y)>3)continue;const s=Math.sin(o.h),c=Math.cos(o.h),u=dx*s+dz*c,v=dx*c-dz*s,hl=o.L?o.L/2:o.hl,hw=1.12,eu=u-clamp(u,-hl,hl),ev=v-clamp(v,-hw,hw),d=Math.hypot(eu,ev);if(d>=r)continue;
     let a=0,b=0;if(d>1e-4){a=eu/d*(r-d);b=ev/d*(r-d);}else b=(v<0?-1:1)*(hw-Math.abs(v)+r);px+=a*s+b*c;pz+=a*c-b*s;}return px||pz?[px,pz]:null;}
@@ -2832,18 +2873,34 @@ function updateFleet(){for(const f of fleet){if(f.cool&&!tracTouch(f))f.cool=fal
   if(!running||postLocked||cityLocked||sail.b||trailer.on||trac.on||pv.cool&&tracTouch(pv))return;
   let best=null,bd=1e9;for(const f of fleet){if(f.cool||!tracTouch(f))continue;const d=Math.hypot(f.x-car.x,f.z-car.z);if(d<bd){bd=d;best=f;}}
   if(best){takeFleet(best);boardTractor(pv);}}
-// mail rounds: load at the docks, then a string of drops round town against the clock. No need to stop: just ease through each ring
-const MAIL_N=4,mailMMSS=t=>{t=Math.max(0,Math.ceil(t));return`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;};
-pv.newJob=()=>{const home=locs.findIndex(l=>l.kind==='mail'),left=locs.map((l,i)=>l.town&&l.kind!=='mail'?i:-1).filter(i=>i>=0),st=[];for(let k=0;k<MAIL_N;k++)st.push(left.splice(Math.floor(Math.random()*left.length),1)[0]);
-  const route=[],D=(a,b)=>Math.abs(locs[a].x-locs[b].x)+Math.abs(locs[a].z-locs[b].z);let at=home,len=0;while(st.length){st.sort((a,b)=>D(at,a)-D(at,b));len+=D(at,st[0]);route.push(at=st.shift());}
-  job={mail:true,from:home,to:route[0],route,k:0,par:Math.round(20+len/9),cargo:{name:'Mail',items:1,color:'#d8201c'},phase:'pickup',t:0,left:0};refreshJob();};
-const mailSub=()=>job.phase==='pickup'?'Pull into the ring by the docks':`${job.par-job.t>0?mailMMSS(job.par-job.t)+' left for the bonus':'Time bonus gone'} · ease through the ring`;
-function checkMail(){const L=locs[job.phase==='pickup'?job.from:job.to],d=Math.hypot(car.x-L.x,car.z-L.z),sp=Math.hypot(car.vx,car.vz),sec=Math.ceil(job.t);
+// mail rounds: load the envelopes at the docks, then post one through the door of each house on the list, against the clock.
+// No need to stop: ease through the ring on the street outside and the envelope flies to the door
+const MAIL_N=5,mailMMSS=t=>{t=Math.max(0,Math.ceil(t));return`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;};
+{ const FAM=['Sato','Suzuki','Takahashi','Tanaka','Watanabe','Ito','Yamamoto','Nakamura','Kobayashi','Kato','Yoshida','Yamada','Sasaki','Matsumoto','Inoue','Kimura','Hayashi','Shimizu','Mori','Ikeda','Hashimoto','Ishikawa','Ogawa','Okada','Fujita','Aoki','Murakami','Kondo','Sakamoto','Endo'];
+  cityHomes.forEach((h,k)=>{h.name=`the ${FAM[(k*7+3)%FAM.length]} house`;}); }
+pv.newJob=()=>{const home=locs.findIndex(l=>l.kind==='mail'),P=locs[home],pool=cityHomes.slice(),st=[];
+  while(st.length<MAIL_N&&pool.length){const h=pool.splice(Math.floor(Math.random()*pool.length),1)[0];if(st.every(o=>Math.hypot(o.x-h.x,o.z-h.z)>14&&o.name!==h.name))st.push(h);}
+  const route=[],D=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);let at=P,len=0;while(st.length){st.sort((a,b)=>D(at,a)-D(at,b));len+=D(at,st[0]);route.push(at=st.shift());}
+  job={mail:true,from:home,to:home,homes:route,k:0,par:Math.round(25+len/8),cargo:{name:'Envelopes',items:route.length,color:'#f7f2e6'},phase:'pickup',t:0,left:0};refreshJob();};
+const mailSub=()=>job.phase==='pickup'?'Pull into the ring by the docks':`${job.par-job.t>0?mailMMSS(job.par-job.t)+' left for the bonus':'Time bonus gone'} · ease through the ring outside`;
+// envelopes: one floating over the door you're headed for, and the ones you throw
+const mailFx=(()=>{const env=()=>{const g=new THREE.Group();mesh(B(.56,.035,.38),toon('#f7f2e6',{emissive:'#5a564c'}),0,0,0,g);const f=new THREE.Shape();f.moveTo(-.27,.18);f.lineTo(.27,.18);f.lineTo(0,-.04);f.closePath();
+    const fl=mesh(new THREE.ShapeGeometry(f).rotateX(-Math.PI/2),toon('#e2d8c2',{side:THREE.DoubleSide}),0,.02,0,g);fl.rotation.y=Math.PI;mesh(B(.11,.04,.13),toon('#d8201c'),.19,.01,-.1,g);return g;};
+  const tag=env();mesh(B(.68,.02,.5),new THREE.MeshBasicMaterial({color:'#f08a2c'}),0,-.03,0,tag);tag.scale.setScalar(3.6);tag.rotation.order='YXZ';tag.visible=false;scene.add(tag);const fly=[];
+  return{tag,fly,env};})();
+function throwEnvelope(h){const m=mailFx.env();scene.add(m);mailFx.fly.push({m,t:0,a:[car.x,car.y+1.7,car.z],b:[h.dx,h.y+1.1,h.dz],h});}
+function updateMail(dt){const on=job&&job.mail&&job.phase!=='pickup'&&job.homes[job.k],T=mailFx.tag;T.visible=!!on;
+  if(on){const h=job.homes[job.k];T.position.set(h.dx,h.y+5.6+Math.sin(elapsed*2.6)*.3,h.dz+h.nz*1.8);T.rotation.set(Math.PI/2-.25,elapsed*1.6,0);}
+  for(let k=mailFx.fly.length-1;k>=0;k--){const f=mailFx.fly[k];f.t+=dt/.7;const t=Math.min(1,f.t),[ax,ay,az]=f.a,[bx,by,bz]=f.b;
+    f.m.position.set(lerp(ax,bx,t),lerp(ay,by,t)+Math.sin(t*Math.PI)*2.4,lerp(az,bz,t));f.m.rotation.set(0,t*9,Math.sin(t*Math.PI)*.6);f.m.scale.setScalar(1.6-t*.6);
+    if(t>=1){scene.remove(f.m);mailFx.fly.splice(k,1);poof(bx,by,bz);}}}
+function checkMail(){const L=jobLoc(),d=Math.hypot(car.x-L.x,car.z-L.z),sp=Math.hypot(car.vx,car.vz),sec=Math.ceil(job.t);
   if(sec!==job.sec){job.sec=sec;$('jobSub').textContent=mailSub();}
-  if(d>6.5||sp>(job.phase==='pickup'?5:11))return;poof(car.x,car.y+1,car.z);pickupSnd('yay');padRumble(.3,.3,90);
-  if(job.phase==='pickup'){job.phase='deliver';job.t=0;refreshJob();return;}
-  if(++job.k<job.route.length){job.to=job.route[job.k];refreshJob();return;}
-  const ok=job.t<=job.par;finishErrand(70+(ok?30+Math.round(Math.min(40,job.par-job.t)):0),ok?'The whole round, on time!':'Mail round done.');}
+  if(d>6.5||sp>(job.phase==='pickup'?5:11))return;pickupSnd('yay');padRumble(.3,.3,90);
+  if(job.phase==='pickup'){poof(car.x,car.y+1,car.z);job.phase='deliver';job.t=0;refreshJob();return;}
+  throwEnvelope(L);
+  if(++job.k<job.homes.length){refreshJob();return;}
+  const n=job.homes.length,ok=job.t<=job.par;finishErrand(40+n*8+(ok?30+Math.round(Math.min(40,job.par-job.t)):0),ok?'Every envelope posted, on time!':'All the envelopes posted.');}
 // ---------- weather: clear, fog or rain; Auto changes it every minute or two ----------
 const wr=(a,b)=>a+(b-a)*Math.random(),wmod=(a,m)=>((a%m)+m)%m;   // own randomness so the seeded scenery stays put
 const WX={mode:'auto',cur:'clear',fog:0,rain:0,t:wr(60,120)};try{const m=localStorage.getItem('sunfield-weather');if(['auto','clear','fog','rain'].includes(m))WX.mode=m;}catch(e){}
@@ -3658,7 +3715,7 @@ function newJob(){
 }
 function refreshJob(){
   if(!job)return;const c=job.cargo;
-  if(job.mail){const p=job.phase==='pickup';$('jobLbl').innerHTML='<i class="ph-fill ph-mailbox"></i> Mail round';$('jobTxt').textContent=p?'Load the mail at the Postal Center':`Drop ${job.k+1} of ${job.route.length}: ${locs[job.to].name}`;$('jobSub').textContent=mailSub();$('items').innerHTML='';return;}
+  if(job.mail){const p=job.phase==='pickup';$('jobLbl').innerHTML='<i class="ph-fill ph-mailbox"></i> Mail round';$('jobTxt').textContent=p?`Load ${job.homes.length} envelopes at the Postal Center`:`Envelope ${job.k+1} of ${job.homes.length}: post it to ${job.homes[job.k].name}`;$('jobSub').textContent=mailSub();$('items').innerHTML=job.homes.map((h,k)=>`<i class="${!p&&k<job.k?'lost':''}" style="background:#f7f2e6"></i>`).join('');return;}
   if(job.railJob){const p=job.phase==='pickup';$('jobLbl').innerHTML='<i class="ph-fill ph-train-regional"></i> Railway';$('jobTxt').textContent=p?`Load ${job.cargo.name.toLowerCase()} at ${locs[job.from].name}`:`Take the ${job.cargo.name.toLowerCase()} to ${locs[job.to].name}`;$('jobSub').textContent=p?'Stop in the ring':'Line up on the track and the truck drops onto the rails';$('items').innerHTML='';return;}
   if(job.tow){const p=job.phase==='pickup';$('jobLbl').innerHTML='<i class="ph-fill ph-tractor"></i> Tractor · Towing';$('jobTxt').textContent=p?`Hitch the ${job.cargo.name.toLowerCase()} at ${locs[job.from].name}`:`Tow the ${job.cargo.name.toLowerCase()} to ${locs[job.to].name}`;$('jobSub').textContent=p?'Stop in the ring':'Straight across the fields is fine';$('items').innerHTML='';return;}
   if(job.trailer){const p=job.phase==='pickup';$('jobLbl').innerHTML='<i class="ph-fill ph-anchor"></i> Marina · Trailer';$('jobTxt').textContent=p?'Hitch up a boat trailer at the yard':`Reverse the trailer into ${locs[job.to].name.replace('Trailer ','').toLowerCase()}`;$('jobSub').textContent=p?'Stop in the ring':'Back it into the yellow space and stop. It turns green when you are in';$('items').innerHTML='';return;}
@@ -4334,7 +4391,7 @@ const camDir=new THREE.Vector3();
 function frame(){
   if(paused){clock.getDelta();updateDayCycle(0);renderer.render(scene,camera);requestAnimationFrame(frame);return;}
   const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
-  if(sail.b)updateSailing(dt);else{updateCar(dt);updateBunker(dt);updateTrailer(dt);updateTractor();updateRail(dt);if(!trac.on)updateBoats(dt);}wake.update(dt);updateMarina();updatePassengers(dt);updateBubbles(dt);updateLockCard();if(!cityLocked){updateGrabbed(dt);updateCity(dt);if(!sail.b)updateCops(dt);updateHydrants(dt);}
+  if(sail.b)updateSailing(dt);else{updateCar(dt);updateBunker(dt);updateTrailer(dt);updateTractor();updateRail(dt);updateMail(dt);if(!trac.on)updateBoats(dt);}wake.update(dt);updateFrogs(dt);updateMarina();updatePassengers(dt);updateBubbles(dt);updateLockCard();if(!cityLocked){updateGrabbed(dt);updateCity(dt);if(!sail.b)updateCops(dt);updateHydrants(dt);}
   if(running){playTime+=dt;if(!sail.b)checkJob(dt);}
   updateFallen(dt);updateOranges(dt);updateFire(dt);updateBeachBalls(dt);
   if(vPop>0){vPop=Math.max(0,vPop-dt*3);const k=1+Math.sin(vPop*Math.PI)*.12;V.model.scale.set(k,1/k*1.0+(k-1)*.4,k);if(!vPop)V.model.scale.set(1,1,1);}
@@ -4409,7 +4466,7 @@ $('go').addEventListener('click',()=>{
   $('musicBtn').classList.remove('intro');$('pauseBtn').classList.add('on');running=true;initAudio();startMusic();newJob();setTimeout(()=>toast(`${V.name} is ready!`,'Follow the arrow to your first pickup',2.6),1200);
 });
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-window.__game={bk:()=>BK,mega:()=>megaTank,bunkerLocal,bunkerWorld,car,fish:()=>fish.length,lakeY:LAKE_Y,baa:(...a)=>baa(...a),lh:()=>({...LH}),steeps:()=>steeps.map(r=>({tower:!!r.tower,x:r.x,z:r.z,tx:r.tx,tz:r.tz,H:r.H,ax:r.x-r.tx*30,az:r.z-r.tz*30})),bridge:()=>({...BR}),boostNow:()=>[boost,boostMax()],sheep,riders:()=>riders.length,music:()=>({grass:[grassSnd.paused,+grassSnd.volume.toFixed(2),+grassSnd.playbackRate.toFixed(2)],paused:music.paused,t:music.currentTime,vol:music.volume,err:music.error&&music.error.code,eng:engBus&&engBus.gain.value}),setTod:v=>{tod=v;},tod:()=>tod,newJob,job:()=>job,beach:()=>({a:BEACH_ANG,r:LAKE_R}),trk:()=>trkN,selectVehicle,V:()=>V,start:()=>$("go").click(),keys,loadTest:(n)=>{job={from:0,to:3,cargo:CARGO[n],phase:"deliver",t:0};loadCargo(CARGO[n]);refreshJob();},loose:()=>loose.filter(i=>!i.lost).length,locs,oranges,coins:()=>coins,boost:(v)=>{if(v!==undefined)boost=v;return boost;},dels:(v)=>{if(v!==undefined)dels=v;return dels;},ramps,tp:(x,z,h)=>{car.x=x;car.z=z;car.h=h;car.y=heightAt(x,z);car.lastG=car.y;car.vx=car.vz=car.vy=0;},obsNear:(x,z)=>{const r=[];for(const a of obsGrid.values())for(const o of a)if(o.tree&&o.tree.inst>=0&&Math.hypot(o.x-x,o.z-z)<60)r.push(o);return r;}};
+window.__game={frogs,boats:mBoats,boardBoat,sail,bk:()=>BK,mega:()=>megaTank,bunkerLocal,bunkerWorld,car,fish:()=>fish.length,lakeY:LAKE_Y,baa:(...a)=>baa(...a),lh:()=>({...LH}),steeps:()=>steeps.map(r=>({tower:!!r.tower,x:r.x,z:r.z,tx:r.tx,tz:r.tz,H:r.H,ax:r.x-r.tx*30,az:r.z-r.tz*30})),bridge:()=>({...BR}),boostNow:()=>[boost,boostMax()],sheep,riders:()=>riders.length,music:()=>({grass:[grassSnd.paused,+grassSnd.volume.toFixed(2),+grassSnd.playbackRate.toFixed(2)],paused:music.paused,t:music.currentTime,vol:music.volume,err:music.error&&music.error.code,eng:engBus&&engBus.gain.value}),setTod:v=>{tod=v;},tod:()=>tod,newJob,job:()=>job,beach:()=>({a:BEACH_ANG,r:LAKE_R}),trk:()=>trkN,selectVehicle,V:()=>V,start:()=>$("go").click(),keys,loadTest:(n)=>{job={from:0,to:3,cargo:CARGO[n],phase:"deliver",t:0};loadCargo(CARGO[n]);refreshJob();},loose:()=>loose.filter(i=>!i.lost).length,locs,oranges,coins:()=>coins,boost:(v)=>{if(v!==undefined)boost=v;return boost;},dels:(v)=>{if(v!==undefined)dels=v;return dels;},ramps,tp:(x,z,h)=>{car.x=x;car.z=z;car.h=h;car.y=heightAt(x,z);car.lastG=car.y;car.vx=car.vz=car.vy=0;},obsNear:(x,z)=>{const r=[];for(const a of obsGrid.values())for(const o of a)if(o.tree&&o.tree.inst>=0&&Math.hypot(o.x-x,o.z-z)<60)r.push(o);return r;}};
 // ---------- the locked city: gray look, fence, gates with a sign, and the card that says how to open it ----------
 const grayCache=new Map(),grayed=[];let lockFence=null;
 function grayMat(m){   // same material, colours drained

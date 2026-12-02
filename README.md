@@ -65,6 +65,7 @@ On the lake shore, down a switchback road across from the Old Mill. It's gray an
 - Boat storage racks, a boat hoist, a chandlery and a small service station, with sailboats, tugs and a steamer moored alongside
 - Trailer jobs: hitch up a boat trailer and reverse it into the marked bay. The straighter you park, the better the pay
 - Boats to sail: touch a moored boat with your truck to take the helm and roam the lake, and press R (D-pad down) to get back in the truck. Motor boats, sailboats, tugs and the steamer all handle differently, and leave a foam trail that spreads and fades
+- Frogs on lily pads out on the lake: sail close and they leap into the boat, each one topping up a third of a boost tank. They hop back onto their pads a while after you've gone
 - Marina runs: fishing rods, tackle boxes, bait, outboard motors, propellers, rope and anchors
 
 ## The Farm Machinery Depot
@@ -90,7 +91,7 @@ A sorting warehouse with loading docks and mail cages, on the main avenue past C
 
 - Touch any of the little red post trucks to drive it. **R** (D-pad down) puts you back in the truck
 - It is small and quick: it accelerates, brakes and turns harder than your truck on city streets
-- Mail rounds: load at the docks, then ease through four drops around town. Finish before the clock runs out for a bonus
+- Mail rounds: load five envelopes at the docks, then post them to houses around town. A spinning envelope marks each door; ease through the ring on the street outside and the envelope flies to the door. Finish before the clock runs out for a bonus
 
 ## Features
 
