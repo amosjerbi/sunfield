@@ -92,6 +92,7 @@ A sorting warehouse with loading docks and mail cages, on the main avenue past C
 - Touch any of the little red post trucks to drive it. **R** (D-pad down) puts you back in the truck
 - It is small and quick: it accelerates, brakes and turns harder than your truck on city streets
 - Mail rounds: load five envelopes at the docks, then post them to houses around town. A spinning envelope marks each door; ease through the ring on the street outside and the envelope flies to the door. Finish before the clock runs out for a bonus
+- The valley bus: once the city opens, touch the green-and-cream bus beside City Hall to drive it. Stop in the ring at a bus stop and the villagers waiting by the shelter climb aboard (you'll see them in the windows), then drive them to a stop in another part of the valley: the Railway Station, Marina Gate, Beach Road, the farms, the Chapel or Lakeside. They hop off and stroll away, and each run counts as 5 errands
 
 ## Features
 
