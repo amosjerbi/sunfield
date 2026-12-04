@@ -3973,7 +3973,7 @@ const TRACKS=[{id:'journey',name:'Peaceful Journey',src:'music/peaceful-journey.
 let trackI=0;try{const t=localStorage.getItem('eh-valley-track');trackI=Math.max(0,TRACKS.findIndex(x=>x.id===t));}catch(e){}
 const music=new Audio(TRACKS[trackI].src);music.loop=true;music.volume=0;music.preload='auto';const MUSIC_VOL=.55;
 // rustling-grass loop while driving off-road on grass
-const grassSnd=new Audio('music/245030__kwahmah_02__walking-in-the-grass.wav');grassSnd.loop=true;grassSnd.volume=0;grassSnd.preload='auto';let grassVol=0;
+const grassSnd=new Audio('music/grass-audio.mp3');grassSnd.loop=true;grassSnd.volume=0;grassSnd.preload='auto';let grassVol=0;
 function updateGrassSound(dt,on,sp){   // on: 0..1, how much grass is under the truck
   const target=clamp(+on,0,1)*clamp((sp-1.5)/12,0,1)*.7;grassVol+=(target-grassVol)*Math.min(1,dt*6);
   grassSnd.volume=clamp(grassVol,0,1);
