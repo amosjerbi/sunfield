@@ -53,46 +53,18 @@ Menus work with the controller too: pick a vehicle with ← →, start with A, a
 
 Browsers only see a controller after you press one of its buttons with the page open. On macOS, an 8BitDo in Switch mode works in Safari but not in Chrome or Brave, whose own Nintendo driver doesn't accept it.
 
-## The city
+## Areas
 
-One map, all in one file. The city stands in the middle of the Valley, gray and fenced off, until you've finished 5 errands. Drive up to the fence and a card shows how many are left. On the fifth errand the fence comes down, the colour comes back, and traffic, people and police move in. Your progress is saved in the browser.
+| Area | Where | How to unlock | What's there |
+|---|---|---|---|
+| The city | The middle of the valley | Finish 5 errands anywhere | Traffic, people, police, weather and town runs |
+| The marina and boat yard | On the lake shore, across from the Old Mill | Open from the start | Boats to sail, trailer parking jobs, frogs on lily pads, marina runs |
+| The Farm Machinery Depot | Across the road from Lakeside Cottage | Finish 5 farm errands (to or from the Old Mill, Hilltop Farm, Vineyard or Orange Grove) | The tractor and towing jobs |
+| The railway yard | Near the Vineyard | Finish 5 hill errands (to or from the Little Chapel, Shepherd's Hut, Hilltop Lookout, Woodcutter's Camp or Lakeside Cottage) | The train, round-the-valley line and railway jobs |
+| The Postal Center | On the main avenue past City Hall | Finish 5 city errands | Post trucks and timed mail rounds |
+| The valley bus | Beside City Hall | Opens with the city | Bus runs to stops round the valley, each worth 5 errands |
 
-## The marina and boat yard
-
-On the lake shore, down a switchback road across from the Old Mill. It's open from the start.
-
-- Narrow waterfront roads, a plank quay and finger docks you can drive on, and a boat ramp into the lake
-- Boat storage racks, a boat hoist, a chandlery and a small service station, with sailboats, tugs and a steamer moored alongside
-- Trailer jobs: hitch up a boat trailer and reverse it into the marked bay. The straighter you park, the better the pay
-- Boats to sail: touch a moored boat with your truck to take the helm and roam the lake, and press R (D-pad down) to get back in the truck. Motor boats, sailboats, tugs and the steamer all handle differently, and leave a foam trail that spreads and fades
-- Frogs on lily pads out on the lake: sail close and they leap into the boat, each one topping up a third of a boost tank. They hop back onto their pads a while after you've gone
-- Marina runs: fishing rods, tackle boxes, bait, outboard motors, propellers, rope and anchors
-
-## The Farm Machinery Depot
-
-A big red barn you can drive into, with a silo, a machinery yard and a corn patch, across the road from Lakeside Cottage. It's gray and gated until you've finished 5 farm errands (anything to or from the Old Mill, Hilltop Farm, Vineyard or Orange Grove).
-
-- Touch the blue tractor with your truck to drive it. R (D-pad down) puts you back in the truck, and your errand picks up where you left it
-- Slower and heavier than the truck, but it keeps its grip and speed on grass, sand and hills
-- Towing jobs: hitch a hay wagon, water tank, plough or disc harrow and take it across the valley, by road or straight over the fields
-
-## The railway
-
-A single-track line runs all the way round the valley, over three stone viaducts. Its workshop yard, with a level crossing, engine shed and signal box, is near the Vineyard. The yard is gray and gated until you've finished 5 hill errands (anything to or from the Little Chapel, Shepherd's Hut, Hilltop Lookout, Woodcutter's Camp or Lakeside Cottage).
-
-- Touch the red engine with your truck to drive the train: a diesel shunter with two coaches and a boxcar. R (D-pad down) puts you back
-- It stays on the rails: fast, self-steering, and the only way over the viaducts
-- Railway jobs: take sleepers, signal lamps and spare parts to five halts round the line
-- Narrow service roads run beside the track on both sides of the yard
-
-## The Postal Center
-
-A sorting warehouse with loading docks and mail cages, on the main avenue past City Hall. It opens after 5 city errands.
-
-- Touch any of the little red post trucks to drive it. **R** (D-pad down) puts you back in the truck
-- It is small and quick: it accelerates, brakes and turns harder than your truck on city streets
-- Mail rounds: load five envelopes at the docks, then post them to houses around town. A spinning envelope marks each door; ease through the ring on the street outside and the envelope flies to the door. Finish before the clock runs out for a bonus
-- The valley bus: once the city opens, touch the green-and-cream bus beside City Hall to drive it. Stop in the ring at a bus stop and the villagers waiting by the shelter climb aboard (you'll see them in the windows), then drive them to a stop in another part of the valley: the Railway Station, Marina Gate, Beach Road, the farms, the Chapel or Lakeside. They hop off and stroll away, and each run counts as 5 errands
+Locked areas are gray and fenced off. Drive up to one and a card shows how many errands are left. Your progress is saved in the browser.
 
 ## Features
 
@@ -122,3 +94,8 @@ A sorting warehouse with loading docks and mail cages, on the main avenue past C
 - `ford-model.js`: Bruno's mesh (the truck model, packed so the game loads it as a script)
 - `music/`: background music and the grass driving sound
 - `screenshots/`: images used in this README
+
+## Credits
+
+- Inspired by [IORAMA Studio] game concept (https://www.instagram.com/iorama.studio/)
+- Music generated with [elevenmusic.io Studio](https://elevenmusic.io/studio)
