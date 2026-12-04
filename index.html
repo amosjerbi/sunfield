@@ -255,9 +255,9 @@ const TOWN_NEED=5;
 const lvDone=()=>{let n=0;try{n=+localStorage.getItem('sunfield-valley-errands')||0;}catch(e){}return n;};
 let errandsDone=lvDone(),cityLocked=errandsDone<TOWN_NEED;
 document.body.classList.toggle('cityLocked',cityLocked);
-const MARINA_NEED=5;   // the marina opens after 5 beach errands
+const MARINA_NEED=5;   // only matters if the marina is locked again
 let beachDone=0;try{beachDone=+localStorage.getItem('sunfield-beach-errands')||0;}catch(e){}
-let marinaLocked=beachDone<MARINA_NEED;
+let marinaLocked=false;   // open by default
 const FARM_NEED=5;   // the machinery depot opens after 5 farm errands: anything to or from these stops
 const FARM_STOPS=['Old Mill','Hilltop Farm','Vineyard','Orange Grove'];
 let farmDone=0;try{farmDone=+localStorage.getItem('sunfield-farm-errands')||0;}catch(e){}

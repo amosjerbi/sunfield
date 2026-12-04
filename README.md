@@ -59,7 +59,7 @@ One map, all in one file. The city stands in the middle of the Valley, gray and 
 
 ## The marina and boat yard
 
-On the lake shore, down a switchback road across from the Old Mill. It's gray and gated until you've finished 5 beach errands.
+On the lake shore, down a switchback road across from the Old Mill. It's open from the start.
 
 - Narrow waterfront roads, a plank quay and finger docks you can drive on, and a boat ramp into the lake
 - Boat storage racks, a boat hoist, a chandlery and a small service station, with sailboats, tugs and a steamer moored alongside
